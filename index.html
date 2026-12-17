@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DRE Feirinhas - Pontuais, Recorrentes e Comparativo</title>
+  <title>DRE Feirinhas - Painel Único (Mês/Ano)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -21,8 +21,8 @@
     <!-- Cabeçalho -->
     <div class="bg-white border border-slate-200 rounded-xl p-4 md:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div>
-        <h1 class="text-xl md:text-2xl font-bold text-slate-900">DRE de Feirinhas - Pontuais & Recorrentes</h1>
-        <p class="text-sm text-slate-500">Eventos pontuais, edições recorrentes por data, Análise Vertical (base Receita Líquida) e comparativo automático</p>
+        <h1 class="text-xl md:text-2xl font-bold text-slate-900">DRE de Feirinhas</h1>
+        <p class="text-sm text-slate-500">Eventos pontuais e recorrentes por Mês/Ano, Análise Vertical (base Receita Líquida) e sincronização JSONBin</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <span id="cloudStatus" class="text-xs px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 font-medium">
@@ -35,17 +35,17 @@
           Baixar PDF
         </button>
         <button onclick="togglePanel()" class="px-3.5 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition">
-          Painel de Lançamentos
+          Painel de Lançamento
         </button>
       </div>
     </div>
 
-    <!-- Cadastro de Novo Relatório / Feirinha + Seleção -->
+    <!-- Criar Novo Relatório + Seleção -->
     <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-4">
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
         <div class="md:col-span-5">
           <label for="newEventName" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-            Criar novo relatório / feirinha
+            Criar novo relatório
           </label>
           <input
             id="newEventName"
@@ -59,48 +59,56 @@
           <label for="newEventType" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
             Tipo de Evento
           </label>
-          <select id="newEventType" onchange="toggleRecurrenceDateInput()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
-            <option value="pontual">Pontual (evento único)</option>
-            <option value="recorrente">Recorrente (múltiplas datas)</option>
+          <select id="newEventType" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+            <option value="pontual">Pontual</option>
+            <option value="recorrente">Recorrente</option>
           </select>
         </div>
-        <div id="newEventDateBox" class="hidden md:col-span-2">
-          <label for="newEventDate" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-            1ª Data
+        <div class="md:col-span-2">
+          <label for="newEventMonth" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Mês Inicial
           </label>
-          <input id="newEventDate" type="date" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white" />
+          <select id="newEventMonth" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
         </div>
         <div class="md:col-span-2">
-          <button
-            onclick="createNewEvent()"
-            class="w-full px-4 py-2 text-sm font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition"
-          >
-            + Criar relatório
-          </button>
+          <label for="newEventYear" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Ano Inicial
+          </label>
+          <select id="newEventYear" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
         </div>
       </div>
 
-      <!-- Lista de Relatórios / Feirinhas -->
+      <div class="flex justify-end">
+        <button
+          onclick="createNewEvent()"
+          class="px-4 py-2 text-sm font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition"
+        >
+          + Criar relatório
+        </button>
+      </div>
+
+      <!-- Feirinhas Criadas -->
       <div class="pt-3 border-t border-slate-100">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Relatórios & Feirinhas</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Feirinhas / Relatórios</span>
         <div id="eventButtons" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <!-- Controles de Data e Comparativo (aparecem quando há relatório selecionado) -->
+      <!-- Controles de Período e Comparativo -->
       <div id="eventControlsBar" class="hidden pt-3 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1.5">Modo de Visualização</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1.5">Visualização</span>
             <div id="viewModeButtons" class="flex flex-wrap gap-2"></div>
           </div>
 
-          <div id="dateSelectorWrap" class="hidden">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1.5">Data / Edição</span>
+          <div id="periodSelectorWrap" class="hidden">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1.5">Período (Mês/Ano)</span>
             <div class="flex flex-wrap items-center gap-2">
-              <select id="activeDateSelect" onchange="onChangeActiveDate()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white"></select>
-              <input id="addDateInput" type="date" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white" />
-              <button onclick="addDateToSelectedEvent()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white">
-                + Nova data
+              <select id="activePeriodSelect" onchange="onChangeActivePeriod()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white"></select>
+              <select id="addPeriodMonth" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+              <select id="addPeriodYear" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+              <button onclick="addPeriodToSelectedEvent()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white">
+                + Adicionar Mês/Ano
               </button>
             </div>
           </div>
@@ -108,31 +116,72 @@
           <div id="compareBaseWrap" class="hidden">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1.5">Base Comparativa</span>
             <select id="compareBaseSelect" onchange="renderTable()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
-              <option value="previous">vs. Edição Anterior (Var. % e R$)</option>
-              <option value="average">vs. Média das Edições (Var. % e R$)</option>
+              <option value="previous">vs. Período Anterior (Var. %)</option>
+              <option value="average">vs. Média dos Demais Períodos (Var. %)</option>
             </select>
           </div>
         </div>
 
         <div class="text-xs text-slate-500">
-          Base A.V.: <strong class="text-slate-700">Receita Líquida</strong> de cada coluna (100,00%)
+          Base A.V.: <strong class="text-slate-700">Receita Líquida</strong> (100,00%)
         </div>
       </div>
     </div>
 
-    <!-- Painel de Lançamentos e Configuração JSONBin -->
+    <!-- Painel Único de Lançamento, Filtros, Editar, Excluir (Senha "0") e JSONBin -->
     <div id="launchPanel" class="hidden bg-white border border-blue-200 rounded-xl p-4 md:p-5 shadow-sm space-y-5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Painel de Lançamentos & Configuração JSONBin</h2>
-          <p class="text-xs text-slate-500">Preencha os valores do evento e da data selecionados e envie para o JSONBin.io</p>
+          <h2 class="text-base font-bold text-slate-900">Painel Único de Lançamento</h2>
+          <p class="text-xs text-slate-500">Filtre por feirinha, mês e ano • Editar e Excluir exigem senha <strong class="text-slate-800">"0"</strong></p>
         </div>
         <button onclick="togglePanel()" class="text-sm text-slate-500 hover:text-slate-800">Fechar ✕</button>
       </div>
 
+      <!-- Filtros Principais: Feirinha, Mês e Ano -->
+      <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Filtrar Lançamento</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label for="filterFeirinha" class="block text-xs font-medium text-slate-600 mb-1">Feirinha</label>
+            <select id="filterFeirinha" onchange="onFilterChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
+          </div>
+          <div>
+            <label for="filterMonth" class="block text-xs font-medium text-slate-600 mb-1">Mês</label>
+            <select id="filterMonth" onchange="onFilterChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
+          </div>
+          <div>
+            <label for="filterYear" class="block text-xs font-medium text-slate-600 mb-1">Ano</label>
+            <select id="filterYear" onchange="onFilterChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campos de Valores -->
+      <div id="editorFields" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[380px] overflow-y-auto pr-1"></div>
+
+      <!-- Ações de Editar e Excluir (Senha "0") -->
+      <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-slate-100">
+        <button
+          onclick="deletePeriodWithPassword()"
+          class="px-4 py-2 text-sm font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition"
+        >
+          Excluir (Senha "0")
+        </button>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            onclick="editAndSaveWithPassword()"
+            class="px-4 py-2 text-sm font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition"
+          >
+            Editar / Salvar (Senha "0")
+          </button>
+        </div>
+      </div>
+
       <!-- Configuração JSONBin -->
       <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-3">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Persistência na Nuvem (JSONBin.io)</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Sincronização na Nuvem (JSONBin.io)</div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">BIN ID</label>
@@ -147,34 +196,6 @@
             <button onclick="pushToJSONBin()" class="px-3 py-1.5 text-sm font-medium rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white">Enviar p/ Nuvem</button>
             <button onclick="pullFromJSONBin()" class="px-3 py-1.5 text-sm font-medium rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700">Baixar Nuvem</button>
           </div>
-        </div>
-      </div>
-
-      <!-- Seleção do Evento e Data para Lançamento -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Relatório / Feirinha</label>
-          <select id="editEvent" onchange="onChangeEditEvent()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Data / Edição</label>
-          <select id="editDate" onchange="renderEditorFields()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
-        </div>
-      </div>
-
-      <div id="editorFields" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[380px] overflow-y-auto pr-1"></div>
-
-      <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-100">
-        <button onclick="deleteSelectedEvent()" class="px-3.5 py-2 text-sm font-medium rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50">
-          Excluir Relatório Atual
-        </button>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="resetCurrentDate()" class="px-3.5 py-2 text-sm font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">
-            Zerar Data
-          </button>
-          <button onclick="saveEditorValues()" class="px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white">
-            Salvar Lançamentos
-          </button>
         </div>
       </div>
     </div>
@@ -197,6 +218,10 @@
   <script>
     const DEFAULT_BIN_ID = '6b2435501b791d55a1fb4609';
     const DEFAULT_API_KEY = '$2a$10$2gRuysiXM85zMZ4OTG2dU.AEaN0WyPHJveZ2wy62/tqidY73EOJBS';
+    const ACTION_PASSWORD = '0';
+
+    const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const YEARS = ['2027', '2026', '2025', '2024', '2023'];
 
     const ACCOUNTS = [
       { id: 'receita', label: '(=) RECEITA', type: 'input', sign: 1 },
@@ -234,15 +259,23 @@
       { id: 'ebtida', label: '(=) EBTIDA', type: 'formula', subtotal: true, highlight: true }
     ];
 
-    const STORAGE_KEY = 'dre_feirinhas_eventos_v1';
+    const STORAGE_KEY = 'dre_feirinhas_mes_ano_v1';
     const CLOUD_CFG_KEY = 'dre_feirinhas_jsonbin_cfg_v1';
 
     let state = loadState();
     let selectedEventId = state.events[0]?.id || null;
-    let viewMode = 'SINGLE'; // 'SINGLE' ou 'COMPARE'
+    let viewMode = 'SINGLE'; // 'SINGLE' | 'COMPARE'
 
-    function todayISO() {
-      return new Date().toISOString().slice(0, 10);
+    function makePeriodKey(monthIdx, year) {
+      const m = String(Number(monthIdx) + 1).padStart(2, '0');
+      return `${year}-${m}`;
+    }
+
+    function formatPeriodLabel(periodKey) {
+      if (!periodKey || !periodKey.includes('-')) return periodKey || '-';
+      const [y, mStr] = periodKey.split('-');
+      const idx = (parseInt(mStr, 10) || 1) - 1;
+      return `${MONTHS[idx] || mStr}/${y}`;
     }
 
     function createEmptyEntry() {
@@ -268,47 +301,43 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function getSelectedEvent() {
-      return state.events.find(ev => ev.id === selectedEventId) || null;
+    function checkActionPassword() {
+      const pwd = prompt('Digite a senha para confirmar:');
+      if (pwd === null) return false;
+      if (pwd !== ACTION_PASSWORD) {
+        alert('Senha incorreta.');
+        return false;
+      }
+      return true;
     }
 
-    function toggleRecurrenceDateInput() {
-      const type = document.getElementById('newEventType').value;
-      const box = document.getElementById('newEventDateBox');
-      const dateInp = document.getElementById('newEventDate');
-      if (type === 'recorrente') {
-        box.classList.remove('hidden');
-        if (!dateInp.value) dateInp.value = todayISO();
-      } else {
-        box.classList.add('hidden');
-      }
+    function getSelectedEvent() {
+      return state.events.find(ev => ev.id === selectedEventId) || null;
     }
 
     function createNewEvent() {
       const nameInp = document.getElementById('newEventName');
       const typeSel = document.getElementById('newEventType');
-      const dateInp = document.getElementById('newEventDate');
+      const mSel = document.getElementById('newEventMonth');
+      const ySel = document.getElementById('newEventYear');
 
       const name = (nameInp.value || '').trim();
       if (!name) {
-        alert('Digite o nome do relatório ou feirinha (ex.: Feirinha I ou Castanheira).');
+        alert('Digite o nome do relatório ou feirinha.');
         nameInp.focus();
         return;
       }
 
-      const type = typeSel.value;
-      const dateStr = type === 'recorrente'
-        ? (dateInp.value || todayISO())
-        : (dateInp.value || todayISO());
-
+      const periodKey = makePeriodKey(mSel.value, ySel.value);
       const id = 'ev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+
       const newEv = {
         id,
         name,
-        type, // 'pontual' | 'recorrente'
-        activeDate: dateStr,
+        type: typeSel.value, // 'pontual' | 'recorrente'
+        activePeriod: periodKey,
         entries: {
-          [dateStr]: createEmptyEntry()
+          [periodKey]: createEmptyEntry()
         }
       };
 
@@ -319,37 +348,26 @@
 
       nameInp.value = '';
       renderAll();
-      updateCloudStatus('Novo evento criado localmente');
+      syncPanelFiltersToSelected();
+      updateCloudStatus('Relatório criado localmente');
     }
 
-    function addDateToSelectedEvent() {
+    function addPeriodToSelectedEvent() {
       const ev = getSelectedEvent();
       if (!ev) return;
-      const dateInp = document.getElementById('addDateInput');
-      const d = dateInp.value;
-      if (!d) {
-        alert('Escolha uma data para adicionar a edição.');
-        return;
+      const m = document.getElementById('addPeriodMonth').value;
+      const y = document.getElementById('addPeriodYear').value;
+      const key = makePeriodKey(m, y);
+
+      if (!ev.entries[key]) {
+        ev.entries[key] = createEmptyEntry();
       }
-      if (!ev.entries[d]) {
-        ev.entries[d] = createEmptyEntry();
-      }
-      ev.activeDate = d;
+      ev.activePeriod = key;
       viewMode = 'SINGLE';
       saveState();
       renderAll();
-      updateCloudStatus('Data adicionada localmente');
-    }
-
-    function deleteSelectedEvent() {
-      const ev = getSelectedEvent();
-      if (!ev) return;
-      if (!confirm(`Excluir o relatório "${ev.name}" e todas as suas datas?`)) return;
-      state.events = state.events.filter(x => x.id !== ev.id);
-      selectedEventId = state.events[0]?.id || null;
-      saveState();
-      renderAll();
-      updateCloudStatus('Relatório excluído localmente');
+      syncPanelFiltersToSelected();
+      updateCloudStatus('Período adicionado localmente');
     }
 
     function loadCloudConfig() {
@@ -417,6 +435,7 @@
           saveState();
           selectedEventId = state.events[0]?.id || null;
           renderAll();
+          syncPanelFiltersToSelected();
           updateCloudStatus('Dados carregados do JSONBin ✓');
         } else {
           throw new Error('Formato de dados inválido no Bin');
@@ -456,12 +475,6 @@
       return v;
     }
 
-    function formatDateBR(isoDate) {
-      if (!isoDate || !isoDate.includes('-')) return isoDate || '-';
-      const [y, m, d] = isoDate.split('-');
-      return `${d}/${m}/${y}`;
-    }
-
     function fmtNum(n) {
       return (Number(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
@@ -488,7 +501,7 @@
       wrap.innerHTML = '';
 
       if (!state.events.length) {
-        wrap.innerHTML = '<span class="text-xs text-slate-400">Nenhum relatório criado ainda. Digite um nome acima (ex.: Feirinha I ou Castanheira) e clique em "+ Criar relatório".</span>';
+        wrap.innerHTML = '<span class="text-xs text-slate-400">Nenhum relatório criado. Digite o nome acima e clique em "+ Criar relatório".</span>';
         return;
       }
 
@@ -504,6 +517,7 @@
           selectedEventId = ev.id;
           if (ev.type === 'pontual') viewMode = 'SINGLE';
           renderAll();
+          syncPanelFiltersToSelected();
         };
         wrap.appendChild(btn);
       });
@@ -518,17 +532,17 @@
       }
       bar.classList.remove('hidden');
 
-      const dates = Object.keys(ev.entries || {}).sort();
-      if (!ev.activeDate || !ev.entries[ev.activeDate]) {
-        ev.activeDate = dates[dates.length - 1] || todayISO();
+      const periods = Object.keys(ev.entries || {}).sort();
+      if (!ev.activePeriod || !ev.entries[ev.activePeriod]) {
+        ev.activePeriod = periods[periods.length - 1] || makePeriodKey(11, '2026');
       }
 
       const modeWrap = document.getElementById('viewModeButtons');
       modeWrap.innerHTML = '';
 
-      const modes = [{ key: 'SINGLE', label: 'Data Selecionada' }];
+      const modes = [{ key: 'SINGLE', label: 'Período Selecionado' }];
       if (ev.type === 'recorrente') {
-        modes.push({ key: 'COMPARE', label: '📊 Comparativo entre Datas' });
+        modes.push({ key: 'COMPARE', label: '📊 Comparativo entre Períodos' });
       }
 
       modes.forEach(m => {
@@ -546,28 +560,29 @@
         modeWrap.appendChild(b);
       });
 
-      const dateSelWrap = document.getElementById('dateSelectorWrap');
+      const pSelWrap = document.getElementById('periodSelectorWrap');
       const compWrap = document.getElementById('compareBaseWrap');
 
       if (ev.type === 'recorrente' && viewMode === 'COMPARE') {
-        dateSelWrap.classList.add('hidden');
+        pSelWrap.classList.add('hidden');
         compWrap.classList.remove('hidden');
       } else {
-        dateSelWrap.classList.remove('hidden');
+        pSelWrap.classList.remove('hidden');
         compWrap.classList.add('hidden');
 
-        const sel = document.getElementById('activeDateSelect');
-        sel.innerHTML = dates.map(d => `<option value="${d}">${formatDateBR(d)}</option>`).join('');
-        sel.value = ev.activeDate;
+        const sel = document.getElementById('activePeriodSelect');
+        sel.innerHTML = periods.map(p => `<option value="${p}">${formatPeriodLabel(p)}</option>`).join('');
+        sel.value = ev.activePeriod;
       }
     }
 
-    function onChangeActiveDate() {
+    function onChangeActivePeriod() {
       const ev = getSelectedEvent();
       if (!ev) return;
-      ev.activeDate = document.getElementById('activeDateSelect').value;
+      ev.activePeriod = document.getElementById('activePeriodSelect').value;
       saveState();
       renderTable();
+      syncPanelFiltersToSelected();
     }
 
     function renderTable() {
@@ -577,33 +592,33 @@
       const ev = getSelectedEvent();
 
       if (!ev) {
-        titleEl.textContent = 'Nenhum relatório selecionado';
-        subEl.textContent = 'Crie um relatório pontual ou recorrente acima para visualizar a DRE.';
+        titleEl.textContent = 'DRE Detalhada';
+        subEl.textContent = 'Crie um relatório acima ou abra o Painel de Lançamento para começar.';
         table.innerHTML = '';
         return;
       }
 
-      const dates = Object.keys(ev.entries || {}).sort();
+      const periods = Object.keys(ev.entries || {}).sort();
       const baseMode = document.getElementById('compareBaseSelect')?.value || 'previous';
 
       let thead = '';
       let tbody = '<tbody>';
 
       if (ev.type === 'recorrente' && viewMode === 'COMPARE') {
-        titleEl.textContent = `DRE Comparativa - ${ev.name} (Todas as Datas)`;
+        titleEl.textContent = `DRE Comparativa - ${ev.name}`;
         subEl.textContent = baseMode === 'previous'
-          ? 'Comparação edição a edição: Valor, Análise Vertical (base Receita Líquida) e Variação vs. Data Anterior'
-          : 'Comparação vs. Média das demais edições: Valor, Análise Vertical (base Receita Líquida) e Variação vs. Média';
+          ? 'Comparação período a período (Mês/Ano): Valor, Análise Vertical (base Receita Líquida) e Variação vs. Período Anterior'
+          : 'Comparação vs. Média dos demais períodos: Valor, Análise Vertical (base Receita Líquida) e Variação vs. Média';
 
-        const computedByDate = {};
-        dates.forEach(d => {
-          computedByDate[d] = computeEntryValues(ev.entries[d]);
+        const computedByPeriod = {};
+        periods.forEach(p => {
+          computedByPeriod[p] = computeEntryValues(ev.entries[p]);
         });
 
         thead = '<thead><tr class="bg-slate-800 text-white">';
         thead += '<th class="sticky-col bg-slate-800 text-left px-3 py-2.5 border-r border-slate-700">Estrutura da DRE</th>';
-        dates.forEach((d, idx) => {
-          thead += `<th class="px-3 py-2.5 text-right border-r border-slate-700">${formatDateBR(d)}</th>`;
+        periods.forEach((p, idx) => {
+          thead += `<th class="px-3 py-2.5 text-right border-r border-slate-700">${formatPeriodLabel(p)}</th>`;
           thead += `<th class="px-2 py-2.5 text-right text-slate-300 border-r border-slate-700">A.V.</th>`;
           thead += `<th class="px-2.5 py-2.5 text-right text-amber-300 border-r border-slate-700">${idx === 0 && baseMode === 'previous' ? 'Base' : 'Var. %'}</th>`;
         });
@@ -631,18 +646,18 @@
           tbody += `<tr class="${rowClass}">`;
           tbody += `<td class="sticky-col ${stickyBg} ${padClass} pr-3 py-2 border-r border-slate-200 text-left">${acc.label}</td>`;
 
-          dates.forEach((d, idx) => {
-            const vals = computedByDate[d];
+          periods.forEach((p, idx) => {
+            const vals = computedByPeriod[p];
             const val = vals[acc.id] || 0;
             const netRev = vals.receita_liquida || 0;
 
             let refVal = null;
             if (baseMode === 'previous') {
-              refVal = idx > 0 ? (computedByDate[dates[idx - 1]][acc.id] || 0) : null;
+              refVal = idx > 0 ? (computedByPeriod[periods[idx - 1]][acc.id] || 0) : null;
             } else {
-              const others = dates.filter((_, i) => i !== idx);
+              const others = periods.filter((_, i) => i !== idx);
               if (others.length > 0) {
-                refVal = others.reduce((s, od) => s + (computedByDate[od][acc.id] || 0), 0) / others.length;
+                refVal = others.reduce((s, op) => s + (computedByPeriod[op][acc.id] || 0), 0) / others.length;
               }
             }
 
@@ -658,16 +673,16 @@
           tbody += '</tr>';
         });
       } else {
-        const activeD = ev.activeDate || dates[0] || todayISO();
-        const vals = computeEntryValues(ev.entries[activeD]);
+        const activeP = ev.activePeriod || periods[0] || makePeriodKey(11, '2026');
+        const vals = computeEntryValues(ev.entries[activeP]);
         const netRev = vals.receita_liquida || 0;
 
-        titleEl.textContent = `DRE Detalhada - ${ev.name} (${formatDateBR(activeD)})`;
-        subEl.textContent = `Evento ${ev.type === 'recorrente' ? 'Recorrente' : 'Pontual'} • Análise Vertical (%) calculada sobre a Receita Líquida`;
+        titleEl.textContent = `DRE Detalhada - ${ev.name} (${formatPeriodLabel(activeP)})`;
+        subEl.textContent = `Evento ${ev.type === 'recorrente' ? 'Recorrente' : 'Pontual'} • Análise Vertical (%) sobre a Receita Líquida`;
 
         thead = '<thead><tr class="bg-slate-800 text-white">';
         thead += '<th class="sticky-col bg-slate-800 text-left px-3 py-2.5 border-r border-slate-700">Estrutura da DRE</th>';
-        thead += `<th class="px-4 py-2.5 text-right border-r border-slate-700">${formatDateBR(activeD)}</th>`;
+        thead += `<th class="px-4 py-2.5 text-right border-r border-slate-700">${formatPeriodLabel(activeP)}</th>`;
         thead += '<th class="px-3 py-2.5 text-right text-slate-300">A.V. (Receita Líquida)</th>';
         thead += '</tr></thead>';
 
@@ -709,53 +724,68 @@
       const panel = document.getElementById('launchPanel');
       panel.classList.toggle('hidden');
       if (!panel.classList.contains('hidden')) {
-        populateEditorSelectors();
+        populateFilterOptions();
+        syncPanelFiltersToSelected();
         renderEditorFields();
       }
     }
 
-    function populateEditorSelectors() {
-      const evSel = document.getElementById('editEvent');
-      evSel.innerHTML = state.events.map(ev => `<option value="${ev.id}">${ev.name}</option>`).join('');
-      if (selectedEventId && state.events.some(x => x.id === selectedEventId)) {
-        evSel.value = selectedEventId;
-      }
-      onChangeEditEvent();
+    function populateFilterOptions() {
+      const fSel = document.getElementById('filterFeirinha');
+      fSel.innerHTML = state.events.map(ev => `<option value="${ev.id}">${ev.name}</option>`).join('');
+
+      const mSel = document.getElementById('filterMonth');
+      mSel.innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+
+      const ySel = document.getElementById('filterYear');
+      ySel.innerHTML = YEARS.map(y => `<option value="${y}">${y}</option>`).join('');
     }
 
-    function onChangeEditEvent() {
-      const evId = document.getElementById('editEvent').value;
-      const ev = state.events.find(x => x.id === evId);
-      const dSel = document.getElementById('editDate');
-      if (!ev) {
-        dSel.innerHTML = '';
+    function syncPanelFiltersToSelected() {
+      const ev = getSelectedEvent();
+      const fSel = document.getElementById('filterFeirinha');
+      const mSel = document.getElementById('filterMonth');
+      const ySel = document.getElementById('filterYear');
+      if (!ev || !fSel) return;
+
+      fSel.value = ev.id;
+      const pKey = ev.activePeriod || Object.keys(ev.entries || {}).sort()[0] || '2026-12';
+      const [y, mStr] = pKey.split('-');
+      if (YEARS.includes(y)) ySel.value = y;
+      const mIdx = (parseInt(mStr, 10) || 1) - 1;
+      if (mIdx >= 0 && mIdx < 12) mSel.value = String(mIdx);
+
+      if (!document.getElementById('launchPanel').classList.contains('hidden')) {
         renderEditorFields();
-        return;
       }
-      const dates = Object.keys(ev.entries || {}).sort();
-      dSel.innerHTML = dates.map(d => `<option value="${d}">${formatDateBR(d)}</option>`).join('');
-      if (ev.activeDate && dates.includes(ev.activeDate)) {
-        dSel.value = ev.activeDate;
-      }
+    }
+
+    function onFilterChange() {
+      const evId = document.getElementById('filterFeirinha').value;
+      if (evId) selectedEventId = evId;
+      renderEventButtons();
+      renderEventControlsBar();
       renderEditorFields();
     }
 
     function renderEditorFields() {
-      const evId = document.getElementById('editEvent').value;
-      const d = document.getElementById('editDate').value;
+      const evId = document.getElementById('filterFeirinha').value;
+      const m = document.getElementById('filterMonth').value;
+      const y = document.getElementById('filterYear').value;
       const container = document.getElementById('editorFields');
       const ev = state.events.find(x => x.id === evId);
 
-      if (!ev || !d) {
-        container.innerHTML = '<p class="text-xs text-slate-500">Crie ou selecione um relatório e uma data para lançar os valores.</p>';
+      if (!ev) {
+        container.innerHTML = '<p class="text-xs text-slate-500">Crie um relatório para lançar ou editar valores.</p>';
         return;
       }
 
-      if (!ev.entries[d]) ev.entries[d] = createEmptyEntry();
+      const pKey = makePeriodKey(m, y);
+      const entry = ev.entries?.[pKey] || createEmptyEntry();
       container.innerHTML = '';
 
       ACCOUNTS.filter(a => a.type === 'input').forEach(acc => {
-        const val = Number(ev.entries[d][acc.id]) || 0;
+        const val = Number(entry[acc.id]) || 0;
         const div = document.createElement('div');
         div.className = 'p-2.5 rounded-lg border border-slate-200 bg-slate-50/60';
         div.innerHTML = `
@@ -767,34 +797,57 @@
       });
     }
 
-    function saveEditorValues() {
-      const evId = document.getElementById('editEvent').value;
-      const d = document.getElementById('editDate').value;
-      const ev = state.events.find(x => x.id === evId);
-      if (!ev || !d) return;
+    function editAndSaveWithPassword() {
+      if (!checkActionPassword()) return;
 
-      if (!ev.entries[d]) ev.entries[d] = createEmptyEntry();
+      const evId = document.getElementById('filterFeirinha').value;
+      const m = document.getElementById('filterMonth').value;
+      const y = document.getElementById('filterYear').value;
+      const ev = state.events.find(x => x.id === evId);
+      if (!ev) return;
+
+      const pKey = makePeriodKey(m, y);
+      if (!ev.entries[pKey]) ev.entries[pKey] = createEmptyEntry();
+
       document.querySelectorAll('#editorFields input[data-acc]').forEach(inp => {
         const accId = inp.getAttribute('data-acc');
-        ev.entries[d][accId] = parseFloat(inp.value) || 0;
+        ev.entries[pKey][accId] = parseFloat(inp.value) || 0;
       });
 
-      ev.activeDate = d;
+      ev.activePeriod = pKey;
       selectedEventId = ev.id;
       saveState();
       renderAll();
-      updateCloudStatus('Salvo localmente (clique em "Enviar p/ Nuvem" para sincronizar)');
+      updateCloudStatus('Alteração salva (senha "0" validada)');
     }
 
-    function resetCurrentDate() {
-      const evId = document.getElementById('editEvent').value;
-      const d = document.getElementById('editDate').value;
+    function deletePeriodWithPassword() {
+      if (!checkActionPassword()) return;
+
+      const evId = document.getElementById('filterFeirinha').value;
+      const m = document.getElementById('filterMonth').value;
+      const y = document.getElementById('filterYear').value;
       const ev = state.events.find(x => x.id === evId);
-      if (!ev || !d) return;
-      ev.entries[d] = createEmptyEntry();
+      if (!ev) return;
+
+      const pKey = makePeriodKey(m, y);
+      if (ev.entries && ev.entries[pKey]) {
+        delete ev.entries[pKey];
+      }
+
+      const remaining = Object.keys(ev.entries || {}).sort();
+      if (remaining.length === 0) {
+        state.events = state.events.filter(x => x.id !== ev.id);
+        selectedEventId = state.events[0]?.id || null;
+      } else {
+        ev.activePeriod = remaining[remaining.length - 1];
+      }
+
       saveState();
-      renderEditorFields();
-      renderTable();
+      populateFilterOptions();
+      renderAll();
+      syncPanelFiltersToSelected();
+      updateCloudStatus('Exclusão concluída (senha "0" validada)');
     }
 
     function exportToExcel() {
@@ -821,16 +874,36 @@
       doc.save(`DRE_${ev.name.replace(/\s+/g, '_')}.pdf`);
     }
 
+    function initMonthYearSelects() {
+      const newM = document.getElementById('newEventMonth');
+      const newY = document.getElementById('newEventYear');
+      const addM = document.getElementById('addPeriodMonth');
+      const addY = document.getElementById('addPeriodYear');
+
+      const mOpts = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
+      const yOpts = YEARS.map(y => `<option value="${y}">${y}</option>`).join('');
+
+      newM.innerHTML = mOpts;
+      addM.innerHTML = mOpts;
+      newY.innerHTML = yOpts;
+      addY.innerHTML = yOpts;
+
+      newM.value = '11'; // Dez
+      addM.value = '11';
+      newY.value = '2026';
+      addY.value = '2026';
+    }
+
     function renderAll() {
       renderEventButtons();
       renderEventControlsBar();
       renderTable();
     }
 
+    initMonthYearSelects();
     const cfg = loadCloudConfig();
     document.getElementById('binIdInput').value = cfg.binId || DEFAULT_BIN_ID;
     document.getElementById('apiKeyInput').value = cfg.apiKey || DEFAULT_API_KEY;
-    document.getElementById('addDateInput').value = todayISO();
     renderAll();
   </script>
 </body>
