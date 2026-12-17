@@ -3,181 +3,221 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DRE Individualizada por Feirinha</title>
+  <title>DRE Feirinhas - Painel Único (Mês/Ano)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
   <style>
-    body { background-color: #f4f7f6; color: #1e293b; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body { background-color: #f4f6f9; color: #1e293b; font-family: Inter, system-ui, -apple-system, sans-serif; }
     .table-wrap { overflow-x: auto; max-width: 100%; }
     th, td { white-space: nowrap; }
     .sticky-col { position: sticky; left: 0; z-index: 10; }
   </style>
 </head>
 <body class="min-h-screen p-3 md:p-6">
-  <div class="max-w-[1800px] mx-auto space-y-4">
+  <div class="max-w-[1600px] mx-auto space-y-4">
 
     <!-- Cabeçalho -->
-    <div class="bg-white border border-slate-200/90 rounded-xl px-4 py-3.5 md:px-6 md:py-4 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <div class="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
-          ◔
-        </div>
-        <div>
-          <h1 class="text-lg md:text-xl font-bold text-slate-900 leading-tight">DRE Individualizada por Feirinha</h1>
-          <p class="text-xs md:text-sm text-slate-500">Visão por Período (Mês/Ano), Comparativo Recorrente e Análise Vertical</p>
-        </div>
+    <div class="bg-white border border-slate-200 rounded-xl p-4 md:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <h1 class="text-xl md:text-2xl font-bold text-slate-900">DRE de Feirinhas</h1>
+        <p class="text-sm text-slate-500">Eventos pontuais e recorrentes por Mês/Ano, Análise Vertical (base Receita Líquida) e sincronização JSONBin</p>
       </div>
-
       <div class="flex flex-wrap items-center gap-2">
-        <span id="saveStatus" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 font-medium">
-          Dados salvos
+        <span id="cloudStatus" class="text-xs px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 font-medium">
+          LocalStorage ativo
         </span>
-        <button onclick="exportToExcel()" class="px-3.5 py-2 text-xs md:text-sm font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
+        <button onclick="exportToExcel()" class="px-3.5 py-2 text-sm font-medium rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
           Baixar Excel
         </button>
-        <button onclick="exportToPDF()" class="px-3.5 py-2 text-xs md:text-sm font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+        <button onclick="exportToPDF()" class="px-3.5 py-2 text-sm font-medium rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition">
           Baixar PDF
+        </button>
+        <button onclick="togglePanel()" class="px-3.5 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition">
+          Painel de Lançamento
         </button>
       </div>
     </div>
 
-    <!-- Dois Quadrados Separados: Esquerda = Painel de Lançamentos | Direita = DRE -->
-    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-
-      <!-- QUADRADO 1: PAINEL DE LANÇAMENTOS -->
-      <section class="xl:col-span-5 bg-white border border-slate-200/90 rounded-xl p-4 md:p-5 shadow-sm space-y-4">
-        <div class="border-b border-slate-100 pb-3">
-          <h2 class="text-base font-bold text-slate-900">Painel de Lançamentos</h2>
-          <p class="text-xs text-slate-500">Crie relatórios pontuais ou recorrentes, filtre por feirinha, mês e ano • Senha <strong class="text-slate-800">"0"</strong></p>
+    <!-- Criar Novo Relatório + Seleção -->
+    <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-5">
+          <label for="newEventName" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Criar novo relatório
+          </label>
+          <input
+            id="newEventName"
+            type="text"
+            placeholder="Ex.: Feirinha I, FEIRINHA II, Castanheira..."
+            onkeydown="if(event.key==='Enter') createNewEvent()"
+            class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
         </div>
+        <div class="md:col-span-3">
+          <label for="newEventType" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Tipo de Evento
+          </label>
+          <select id="newEventType" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+            <option value="pontual">Pontual</option>
+            <option value="recorrente">Recorrente</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label for="newEventMonth" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Mês Inicial
+          </label>
+          <select id="newEventMonth" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
+        </div>
+        <div class="md:col-span-2">
+          <label for="newEventYear" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Ano Inicial
+          </label>
+          <select id="newEventYear" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
+        </div>
+      </div>
 
-        <!-- Criar Novo Relatório -->
-        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-3">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Criar Novo Relatório</div>
+      <div class="flex justify-end">
+        <button
+          onclick="createNewEvent()"
+          class="px-4 py-2 text-sm font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition"
+        >
+          + Criar relatório
+        </button>
+      </div>
+
+      <!-- Feirinhas Criadas -->
+      <div class="pt-3 border-t border-slate-100">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">Feirinhas / Relatórios</span>
+        <div id="eventButtons" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Controles de Período e Comparativo -->
+      <div id="eventControlsBar" class="hidden pt-3 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
           <div>
-            <label for="newEventName" class="block text-xs font-medium text-slate-600 mb-1">Nome da Feirinha / Relatório</label>
-            <input
-              id="newEventName"
-              type="text"
-              placeholder="Ex.: Feirinha I, FEIRINHA II, Castanheira..."
-              onkeydown="if(event.key==='Enter') createNewEvent()"
-              class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
-            />
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1.5">Visualização</span>
+            <div id="viewModeButtons" class="flex flex-wrap gap-2"></div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div>
-              <label for="newEventType" class="block text-xs font-medium text-slate-600 mb-1">Tipo</label>
-              <select id="newEventType" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg bg-white">
-                <option value="pontual">Pontual</option>
-                <option value="recorrente">Recorrente</option>
-              </select>
-            </div>
-            <div>
-              <label for="newEventMonth" class="block text-xs font-medium text-slate-600 mb-1">Mês</label>
-              <select id="newEventMonth" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
-            </div>
-            <div>
-              <label for="newEventYear" class="block text-xs font-medium text-slate-600 mb-1">Ano</label>
-              <select id="newEventYear" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
+
+          <div id="periodSelectorWrap" class="hidden">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1.5">Período (Mês/Ano)</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="activePeriodSelect" onchange="onChangeActivePeriod()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white"></select>
+              <select id="addPeriodMonth" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+              <select id="addPeriodYear" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"></select>
+              <button onclick="addPeriodToSelectedEvent()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white">
+                + Adicionar Mês/Ano
+              </button>
             </div>
           </div>
-          <div class="flex justify-end">
-            <button onclick="createNewEvent()" class="px-4 py-2 text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
-              + Criar relatório
-            </button>
+
+          <div id="compareBaseWrap" class="hidden">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1.5">Base Comparativa</span>
+            <select id="compareBaseSelect" onchange="renderTable()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
+              <option value="previous">vs. Período Anterior (Var. %)</option>
+              <option value="average">vs. Média dos Demais Períodos (Var. %)</option>
+            </select>
           </div>
         </div>
 
-        <!-- Filtros: Feirinha, Mês e Ano -->
-        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-3">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Filtrar por Feirinha, Mês e Ano</div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div>
-              <label for="filterFeirinha" class="block text-xs font-medium text-slate-600 mb-1">Feirinha / Relatório</label>
-              <select id="filterFeirinha" onchange="onFilterChange()" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
-            </div>
-            <div>
-              <label for="filterMonth" class="block text-xs font-medium text-slate-600 mb-1">Mês</label>
-              <select id="filterMonth" onchange="onFilterChange()" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
-            </div>
-            <div>
-              <label for="filterYear" class="block text-xs font-medium text-slate-600 mb-1">Ano</label>
-              <select id="filterYear" onchange="onFilterChange()" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
-            </div>
+        <div class="text-xs text-slate-500">
+          Base A.V.: <strong class="text-slate-700">Receita Líquida</strong> (100,00%)
+        </div>
+      </div>
+    </div>
+
+    <!-- Painel Único de Lançamento, Filtros, Editar, Excluir (Senha "0") e JSONBin -->
+    <div id="launchPanel" class="hidden bg-white border border-blue-200 rounded-xl p-4 md:p-5 shadow-sm space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Painel Único de Lançamento</h2>
+          <p class="text-xs text-slate-500">Filtre por feirinha, mês e ano • Editar e Excluir exigem senha <strong class="text-slate-800">"0"</strong></p>
+        </div>
+        <button onclick="togglePanel()" class="text-sm text-slate-500 hover:text-slate-800">Fechar ✕</button>
+      </div>
+
+      <!-- Filtros Principais: Feirinha, Mês e Ano -->
+      <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Filtrar Lançamento</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label for="filterFeirinha" class="block text-xs font-medium text-slate-600 mb-1">Feirinha</label>
+            <select id="filterFeirinha" onchange="onFilterChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
+          </div>
+          <div>
+            <label for="filterMonth" class="block text-xs font-medium text-slate-600 mb-1">Mês</label>
+            <select id="filterMonth" onchange="onFilterChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
+          </div>
+          <div>
+            <label for="filterYear" class="block text-xs font-medium text-slate-600 mb-1">Ano</label>
+            <select id="filterYear" onchange="onFilterChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
           </div>
         </div>
+      </div>
 
-        <!-- Campos de Lançamento -->
-        <div id="editorFields" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+      <!-- Campos de Valores -->
+      <div id="editorFields" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[380px] overflow-y-auto pr-1"></div>
 
-        <!-- Botões Editar e Excluir com Senha "0" -->
-        <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-slate-100">
-          <button
-            onclick="deletePeriodWithPassword()"
-            class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition"
-          >
-            Excluir (Senha "0")
-          </button>
+      <!-- Ações de Editar e Excluir (Senha "0") -->
+      <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-slate-100">
+        <button
+          onclick="deletePeriodWithPassword()"
+          class="px-4 py-2 text-sm font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition"
+        >
+          Excluir (Senha "0")
+        </button>
+
+        <div class="flex flex-wrap gap-2">
           <button
             onclick="editAndSaveWithPassword()"
-            class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition"
+            class="px-4 py-2 text-sm font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition"
           >
             Editar / Salvar (Senha "0")
           </button>
         </div>
-      </section>
+      </div>
 
-      <!-- QUADRADO 2: RELATÓRIO / DRE -->
-      <section class="xl:col-span-7 space-y-4 min-w-0">
-
-        <!-- Seleção de Relatório / Feirinha e Exercício / Visão -->
-        <div class="bg-white border border-slate-200/90 rounded-xl p-4 md:p-5 shadow-sm">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <div class="lg:col-span-8 space-y-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-                SELECIONE O RELATÓRIO / FEIRINHA
-              </span>
-              <div id="eventButtons" class="flex flex-wrap gap-2"></div>
-            </div>
-
-            <div class="lg:col-span-4 space-y-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-                EXERCÍCIO (PERÍODO / VISÃO)
-              </span>
-              <select id="exerciseSelect" onchange="onChangeExercise()" class="w-full px-3 py-2 text-xs md:text-sm font-medium border border-slate-300 rounded-lg bg-white text-slate-700">
-                <option value="SINGLE">Período Selecionado</option>
-                <option value="COMPARE">📊 Comparativo entre Períodos</option>
-              </select>
-            </div>
+      <!-- Configuração JSONBin -->
+      <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Sincronização na Nuvem (JSONBin.io)</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">BIN ID</label>
+            <input id="binIdInput" type="text" placeholder="6b2435501b791d55a1fb4609" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">X-Master-Key (API Key)</label>
+            <input id="apiKeyInput" type="password" placeholder="$2a$10$..." class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white" />
+          </div>
+          <div class="flex items-end gap-2">
+            <button onclick="saveCloudConfig()" class="px-3 py-1.5 text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-900 text-white">Salvar Config</button>
+            <button onclick="pushToJSONBin()" class="px-3 py-1.5 text-sm font-medium rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white">Enviar p/ Nuvem</button>
+            <button onclick="pullFromJSONBin()" class="px-3 py-1.5 text-sm font-medium rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700">Baixar Nuvem</button>
           </div>
         </div>
+      </div>
+    </div>
 
-        <!-- Tabela da DRE -->
-        <div class="bg-white border border-slate-200/90 rounded-xl shadow-sm overflow-hidden">
-          <div class="p-4 md:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h2 id="tableTitle" class="text-base md:text-lg font-bold text-slate-900">DRE Detalhada</h2>
-              <p id="tableSubtitle" class="text-xs text-slate-500"></p>
-            </div>
-            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto">
-              Base A.V.: Receita Líquida do respectivo período (100%)
-            </span>
-          </div>
-          <div class="table-wrap">
-            <table id="dreTable" class="w-full text-xs md:text-sm border-collapse"></table>
-          </div>
+    <!-- Tabela Principal da DRE -->
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 id="tableTitle" class="text-base md:text-lg font-bold text-slate-900">DRE Detalhada</h2>
+          <p id="tableSubtitle" class="text-xs text-slate-500"></p>
         </div>
-
-      </section>
+      </div>
+      <div class="table-wrap">
+        <table id="dreTable" class="w-full text-xs md:text-sm border-collapse"></table>
+      </div>
     </div>
 
   </div>
 
   <script>
-    const CLOUD_BIN_ID = '6b2435501b791d55a1fb4609';
-    const CLOUD_API_KEY = '$2a$10$2gRuysiXM85zMZ4OTG2dU.AEaN0WyPHJveZ2wy62/tqidY73EOJBS';
+    const DEFAULT_BIN_ID = '6b2435501b791d55a1fb4609';
+    const DEFAULT_API_KEY = '$2a$10$2gRuysiXM85zMZ4OTG2dU.AEaN0WyPHJveZ2wy62/tqidY73EOJBS';
     const ACTION_PASSWORD = '0';
 
     const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -219,7 +259,8 @@
       { id: 'ebtida', label: '(=) EBTIDA', type: 'formula', subtotal: true, highlight: true }
     ];
 
-    const STORAGE_KEY = 'dre_feirinhas_ref_v1';
+    const STORAGE_KEY = 'dre_feirinhas_mes_ano_v1';
+    const CLOUD_CFG_KEY = 'dre_feirinhas_jsonbin_cfg_v1';
 
     let state = loadState();
     let selectedEventId = state.events[0]?.id || null;
@@ -256,49 +297,8 @@
       return { events: [] };
     }
 
-    function setSaveStatus(msg) {
-      const el = document.getElementById('saveStatus');
-      if (el) el.textContent = msg;
-    }
-
-    async function syncRemoteSave() {
-      try {
-        await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(CLOUD_BIN_ID)}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Master-Key': CLOUD_API_KEY
-          },
-          body: JSON.stringify(state)
-        });
-      } catch (e) {}
-    }
-
-    async function syncRemoteLoad() {
-      try {
-        const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(CLOUD_BIN_ID)}/latest`, {
-          headers: { 'X-Master-Key': CLOUD_API_KEY }
-        });
-        if (!res.ok) return;
-        const json = await res.json();
-        if (json.record && Array.isArray(json.record.events)) {
-          state = json.record;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          if (!selectedEventId || !state.events.some(ev => ev.id === selectedEventId)) {
-            selectedEventId = state.events[0]?.id || null;
-          }
-          populateFilterOptions();
-          syncPanelFiltersToSelected();
-          renderEditorFields();
-          renderAll();
-        }
-      } catch (e) {}
-    }
-
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      setSaveStatus('Dados salvos');
-      syncRemoteSave();
     }
 
     function checkActionPassword() {
@@ -313,11 +313,6 @@
 
     function getSelectedEvent() {
       return state.events.find(ev => ev.id === selectedEventId) || null;
-    }
-
-    function onChangeExercise() {
-      viewMode = document.getElementById('exerciseSelect').value;
-      renderTable();
     }
 
     function createNewEvent() {
@@ -339,7 +334,7 @@
       const newEv = {
         id,
         name,
-        type: typeSel.value,
+        type: typeSel.value, // 'pontual' | 'recorrente'
         activePeriod: periodKey,
         entries: {
           [periodKey]: createEmptyEntry()
@@ -349,14 +344,106 @@
       state.events.push(newEv);
       selectedEventId = id;
       viewMode = 'SINGLE';
-      document.getElementById('exerciseSelect').value = 'SINGLE';
       saveState();
 
       nameInp.value = '';
-      populateFilterOptions();
-      syncPanelFiltersToSelected();
-      renderEditorFields();
       renderAll();
+      syncPanelFiltersToSelected();
+      updateCloudStatus('Relatório criado localmente');
+    }
+
+    function addPeriodToSelectedEvent() {
+      const ev = getSelectedEvent();
+      if (!ev) return;
+      const m = document.getElementById('addPeriodMonth').value;
+      const y = document.getElementById('addPeriodYear').value;
+      const key = makePeriodKey(m, y);
+
+      if (!ev.entries[key]) {
+        ev.entries[key] = createEmptyEntry();
+      }
+      ev.activePeriod = key;
+      viewMode = 'SINGLE';
+      saveState();
+      renderAll();
+      syncPanelFiltersToSelected();
+      updateCloudStatus('Período adicionado localmente');
+    }
+
+    function loadCloudConfig() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
+        return {
+          binId: parsed.binId || DEFAULT_BIN_ID,
+          apiKey: parsed.apiKey || DEFAULT_API_KEY
+        };
+      } catch (e) {
+        return { binId: DEFAULT_BIN_ID, apiKey: DEFAULT_API_KEY };
+      }
+    }
+
+    function saveCloudConfig() {
+      const binId = (document.getElementById('binIdInput').value || DEFAULT_BIN_ID).trim();
+      const apiKey = (document.getElementById('apiKeyInput').value || DEFAULT_API_KEY).trim();
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ binId, apiKey }));
+      updateCloudStatus('Configuração salva localmente');
+    }
+
+    function updateCloudStatus(msg) {
+      document.getElementById('cloudStatus').textContent = msg;
+    }
+
+    async function pushToJSONBin() {
+      const { binId, apiKey } = loadCloudConfig();
+      if (!binId || !apiKey) {
+        alert('Preencha o BIN ID e a X-Master-Key antes de enviar para a nuvem.');
+        return;
+      }
+      updateCloudStatus('Enviando para JSONBin...');
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': apiKey
+          },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        updateCloudStatus('Sincronizado no JSONBin ✓');
+      } catch (err) {
+        updateCloudStatus('Erro ao enviar p/ JSONBin');
+        alert('Falha ao enviar para JSONBin: ' + err.message);
+      }
+    }
+
+    async function pullFromJSONBin() {
+      const { binId, apiKey } = loadCloudConfig();
+      if (!binId || !apiKey) {
+        alert('Preencha o BIN ID e a X-Master-Key antes de baixar da nuvem.');
+        return;
+      }
+      updateCloudStatus('Baixando do JSONBin...');
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
+          headers: { 'X-Master-Key': apiKey }
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (json.record && Array.isArray(json.record.events)) {
+          state = json.record;
+          saveState();
+          selectedEventId = state.events[0]?.id || null;
+          renderAll();
+          syncPanelFiltersToSelected();
+          updateCloudStatus('Dados carregados do JSONBin ✓');
+        } else {
+          throw new Error('Formato de dados inválido no Bin');
+        }
+      } catch (err) {
+        updateCloudStatus('Erro ao baixar do JSONBin');
+        alert('Falha ao baixar do JSONBin: ' + err.message);
+      }
     }
 
     function computeEntryValues(rawEntry) {
@@ -414,29 +501,88 @@
       wrap.innerHTML = '';
 
       if (!state.events.length) {
-        wrap.innerHTML = '<span class="text-xs text-slate-400">Nenhum relatório criado ainda. Crie um no Painel de Lançamentos ao lado.</span>';
+        wrap.innerHTML = '<span class="text-xs text-slate-400">Nenhum relatório criado. Digite o nome acima e clique em "+ Criar relatório".</span>';
         return;
       }
 
-      state.events.forEach(item => {
-        const active = item.id === selectedEventId;
+      state.events.forEach(ev => {
+        const active = ev.id === selectedEventId;
+        const badge = ev.type === 'recorrente' ? 'Recorrente' : 'Pontual';
         const btn = document.createElement('button');
-        btn.textContent = item.name.toUpperCase();
-        btn.className = `px-4 py-2 rounded-lg text-xs font-bold tracking-wide transition ${
-          active
-            ? 'bg-slate-900 text-white shadow-sm'
-            : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200/70'
+        btn.innerHTML = `${ev.name} <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded ${active ? 'bg-blue-500 text-white' : 'bg-slate-200 text-slate-600'}">${badge}</span>`;
+        btn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+          active ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
         }`;
         btn.onclick = () => {
-          selectedEventId = item.id;
-          viewMode = 'SINGLE';
-          document.getElementById('exerciseSelect').value = 'SINGLE';
-          syncPanelFiltersToSelected();
-          renderEditorFields();
+          selectedEventId = ev.id;
+          if (ev.type === 'pontual') viewMode = 'SINGLE';
           renderAll();
+          syncPanelFiltersToSelected();
         };
         wrap.appendChild(btn);
       });
+    }
+
+    function renderEventControlsBar() {
+      const ev = getSelectedEvent();
+      const bar = document.getElementById('eventControlsBar');
+      if (!ev) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+
+      const periods = Object.keys(ev.entries || {}).sort();
+      if (!ev.activePeriod || !ev.entries[ev.activePeriod]) {
+        ev.activePeriod = periods[periods.length - 1] || makePeriodKey(11, '2026');
+      }
+
+      const modeWrap = document.getElementById('viewModeButtons');
+      modeWrap.innerHTML = '';
+
+      const modes = [{ key: 'SINGLE', label: 'Período Selecionado' }];
+      if (ev.type === 'recorrente') {
+        modes.push({ key: 'COMPARE', label: '📊 Comparativo entre Períodos' });
+      }
+
+      modes.forEach(m => {
+        const active = viewMode === m.key;
+        const b = document.createElement('button');
+        b.textContent = m.label;
+        b.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+          active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+        }`;
+        b.onclick = () => {
+          viewMode = m.key;
+          renderEventControlsBar();
+          renderTable();
+        };
+        modeWrap.appendChild(b);
+      });
+
+      const pSelWrap = document.getElementById('periodSelectorWrap');
+      const compWrap = document.getElementById('compareBaseWrap');
+
+      if (ev.type === 'recorrente' && viewMode === 'COMPARE') {
+        pSelWrap.classList.add('hidden');
+        compWrap.classList.remove('hidden');
+      } else {
+        pSelWrap.classList.remove('hidden');
+        compWrap.classList.add('hidden');
+
+        const sel = document.getElementById('activePeriodSelect');
+        sel.innerHTML = periods.map(p => `<option value="${p}">${formatPeriodLabel(p)}</option>`).join('');
+        sel.value = ev.activePeriod;
+      }
+    }
+
+    function onChangeActivePeriod() {
+      const ev = getSelectedEvent();
+      if (!ev) return;
+      ev.activePeriod = document.getElementById('activePeriodSelect').value;
+      saveState();
+      renderTable();
+      syncPanelFiltersToSelected();
     }
 
     function renderTable() {
@@ -447,28 +593,34 @@
 
       if (!ev) {
         titleEl.textContent = 'DRE Detalhada';
-        subEl.textContent = 'Crie ou selecione um relatório para visualizar';
+        subEl.textContent = 'Crie um relatório acima ou abra o Painel de Lançamento para começar.';
         table.innerHTML = '';
         return;
       }
 
       const periods = Object.keys(ev.entries || {}).sort();
+      const baseMode = document.getElementById('compareBaseSelect')?.value || 'previous';
+
       let thead = '';
       let tbody = '<tbody>';
 
-      if (ev.type === 'recorrente' && viewMode === 'COMPARE' && periods.length > 1) {
-        titleEl.textContent = `DRE Detalhada - ${ev.name} (Comparativo entre Períodos)`;
-        subEl.textContent = 'Visão Comparativa com Análise Vertical (%) e variação vs. período anterior';
+      if (ev.type === 'recorrente' && viewMode === 'COMPARE') {
+        titleEl.textContent = `DRE Comparativa - ${ev.name}`;
+        subEl.textContent = baseMode === 'previous'
+          ? 'Comparação período a período (Mês/Ano): Valor, Análise Vertical (base Receita Líquida) e Variação vs. Período Anterior'
+          : 'Comparação vs. Média dos demais períodos: Valor, Análise Vertical (base Receita Líquida) e Variação vs. Média';
 
         const computedByPeriod = {};
-        periods.forEach(p => { computedByPeriod[p] = computeEntryValues(ev.entries[p]); });
+        periods.forEach(p => {
+          computedByPeriod[p] = computeEntryValues(ev.entries[p]);
+        });
 
-        thead = '<thead><tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs">';
-        thead += '<th class="sticky-col bg-slate-50 text-left px-4 py-3 font-semibold border-r border-slate-200">Estrutura da DRE</th>';
+        thead = '<thead><tr class="bg-slate-800 text-white">';
+        thead += '<th class="sticky-col bg-slate-800 text-left px-3 py-2.5 border-r border-slate-700">Estrutura da DRE</th>';
         periods.forEach((p, idx) => {
-          thead += `<th class="px-4 py-3 text-right font-bold text-slate-700 border-r border-slate-200">${formatPeriodLabel(p)}</th>`;
-          thead += `<th class="px-3 py-3 text-right font-semibold text-blue-600 border-r border-slate-200">A.V. (%)</th>`;
-          thead += `<th class="px-3 py-3 text-right font-semibold text-emerald-700 border-r border-slate-200">${idx === 0 ? 'Base' : 'Var. %'}</th>`;
+          thead += `<th class="px-3 py-2.5 text-right border-r border-slate-700">${formatPeriodLabel(p)}</th>`;
+          thead += `<th class="px-2 py-2.5 text-right text-slate-300 border-r border-slate-700">A.V.</th>`;
+          thead += `<th class="px-2.5 py-2.5 text-right text-amber-300 border-r border-slate-700">${idx === 0 && baseMode === 'previous' ? 'Base' : 'Var. %'}</th>`;
         });
         thead += '</tr></thead>';
 
@@ -477,51 +629,61 @@
           const isSum = acc.type === 'sum';
           const isHighlight = !!acc.highlight;
 
-          let rowClass = 'border-b border-slate-100 hover:bg-slate-50/70';
+          let rowClass = 'border-b border-slate-100 hover:bg-blue-50/40';
           let stickyBg = 'bg-white';
           if (isHighlight) {
-            rowClass = 'bg-emerald-50/70 border-y-2 border-emerald-200 font-bold text-slate-900';
-            stickyBg = 'bg-emerald-50';
+            rowClass = 'bg-blue-50 border-y-2 border-blue-200 font-bold text-slate-900';
+            stickyBg = 'bg-blue-50';
           } else if (isSub) {
-            rowClass = 'bg-slate-100/80 font-bold text-slate-900 border-y border-slate-200';
+            rowClass = 'bg-slate-100/90 font-semibold text-slate-900 border-y border-slate-200';
             stickyBg = 'bg-slate-100';
           } else if (isSum) {
             rowClass = 'bg-slate-50/60 font-semibold text-slate-800';
             stickyBg = 'bg-slate-50';
           }
 
-          const padClass = acc.indent ? 'pl-8 text-slate-600' : 'pl-4';
+          const padClass = acc.indent ? 'pl-7 text-slate-600' : 'pl-3';
           tbody += `<tr class="${rowClass}">`;
-          tbody += `<td class="sticky-col ${stickyBg} ${padClass} pr-4 py-2.5 border-r border-slate-200 text-left">${acc.label}</td>`;
+          tbody += `<td class="sticky-col ${stickyBg} ${padClass} pr-3 py-2 border-r border-slate-200 text-left">${acc.label}</td>`;
 
           periods.forEach((p, idx) => {
             const vals = computedByPeriod[p];
             const val = vals[acc.id] || 0;
             const netRev = vals.receita_liquida || 0;
-            const refVal = idx > 0 ? (computedByPeriod[periods[idx - 1]][acc.id] || 0) : null;
+
+            let refVal = null;
+            if (baseMode === 'previous') {
+              refVal = idx > 0 ? (computedByPeriod[periods[idx - 1]][acc.id] || 0) : null;
+            } else {
+              const others = periods.filter((_, i) => i !== idx);
+              if (others.length > 0) {
+                refVal = others.reduce((s, op) => s + (computedByPeriod[op][acc.id] || 0), 0) / others.length;
+              }
+            }
+
             const varText = fmtVarPct(val, refVal);
             const varColor = varText.startsWith('+') ? 'text-emerald-700' : (varText.startsWith('-') ? 'text-rose-600' : 'text-slate-400');
             const negClass = val < 0 ? 'text-rose-600' : '';
 
-            tbody += `<td class="px-4 py-2.5 text-right tabular-nums border-r border-slate-100 ${negClass}">${fmtNum(val)}</td>`;
-            tbody += `<td class="px-3 py-2.5 text-right tabular-nums text-blue-600 text-xs font-medium border-r border-slate-100">${fmtAV(val, netRev)}</td>`;
-            tbody += `<td class="px-3 py-2.5 text-right tabular-nums text-xs font-semibold border-r border-slate-100 ${varColor}">${varText}</td>`;
+            tbody += `<td class="px-3 py-2 text-right tabular-nums border-r border-slate-100 ${negClass}">${fmtNum(val)}</td>`;
+            tbody += `<td class="px-2 py-2 text-right tabular-nums text-slate-500 text-xs border-r border-slate-100">${fmtAV(val, netRev)}</td>`;
+            tbody += `<td class="px-2.5 py-2 text-right tabular-nums text-xs font-semibold border-r border-slate-100 ${varColor}">${varText}</td>`;
           });
 
           tbody += '</tr>';
         });
       } else {
-        const activeP = ev.activePeriod || periods[periods.length - 1] || makePeriodKey(4, '2026');
+        const activeP = ev.activePeriod || periods[0] || makePeriodKey(11, '2026');
         const vals = computeEntryValues(ev.entries[activeP]);
         const netRev = vals.receita_liquida || 0;
 
         titleEl.textContent = `DRE Detalhada - ${ev.name} (${formatPeriodLabel(activeP)})`;
-        subEl.textContent = `Visão por Período com Análise Vertical (%)`;
+        subEl.textContent = `Evento ${ev.type === 'recorrente' ? 'Recorrente' : 'Pontual'} • Análise Vertical (%) sobre a Receita Líquida`;
 
-        thead = '<thead><tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs">';
-        thead += '<th class="sticky-col bg-slate-50 text-left px-4 py-3 font-semibold border-r border-slate-200">Estrutura da DRE</th>';
-        thead += `<th class="px-5 py-3 text-right font-bold text-slate-700 border-r border-slate-200">${formatPeriodLabel(activeP)}</th>`;
-        thead += '<th class="px-4 py-3 text-right font-semibold text-blue-600">A.V. (%)</th>';
+        thead = '<thead><tr class="bg-slate-800 text-white">';
+        thead += '<th class="sticky-col bg-slate-800 text-left px-3 py-2.5 border-r border-slate-700">Estrutura da DRE</th>';
+        thead += `<th class="px-4 py-2.5 text-right border-r border-slate-700">${formatPeriodLabel(activeP)}</th>`;
+        thead += '<th class="px-3 py-2.5 text-right text-slate-300">A.V. (Receita Líquida)</th>';
         thead += '</tr></thead>';
 
         ACCOUNTS.forEach(acc => {
@@ -529,33 +691,43 @@
           const isSum = acc.type === 'sum';
           const isHighlight = !!acc.highlight;
 
-          let rowClass = 'border-b border-slate-100 hover:bg-slate-50/70';
+          let rowClass = 'border-b border-slate-100 hover:bg-blue-50/40';
           let stickyBg = 'bg-white';
           if (isHighlight) {
-            rowClass = 'bg-emerald-50/70 border-y-2 border-emerald-200 font-bold text-slate-900';
-            stickyBg = 'bg-emerald-50';
+            rowClass = 'bg-blue-50 border-y-2 border-blue-200 font-bold text-slate-900';
+            stickyBg = 'bg-blue-50';
           } else if (isSub) {
-            rowClass = 'bg-slate-100/80 font-bold text-slate-900 border-y border-slate-200';
+            rowClass = 'bg-slate-100/90 font-semibold text-slate-900 border-y border-slate-200';
             stickyBg = 'bg-slate-100';
           } else if (isSum) {
             rowClass = 'bg-slate-50/60 font-semibold text-slate-800';
             stickyBg = 'bg-slate-50';
           }
 
-          const padClass = acc.indent ? 'pl-8 text-slate-600' : 'pl-4';
+          const padClass = acc.indent ? 'pl-7 text-slate-600' : 'pl-3';
           const val = vals[acc.id] || 0;
           const negClass = val < 0 ? 'text-rose-600' : '';
 
           tbody += `<tr class="${rowClass}">`;
-          tbody += `<td class="sticky-col ${stickyBg} ${padClass} pr-4 py-2.5 border-r border-slate-200 text-left">${acc.label}</td>`;
-          tbody += `<td class="px-5 py-2.5 text-right tabular-nums border-r border-slate-100 ${negClass}">${fmtNum(val)}</td>`;
-          tbody += `<td class="px-4 py-2.5 text-right tabular-nums text-blue-600 text-xs font-medium">${fmtAV(val, netRev)}</td>`;
+          tbody += `<td class="sticky-col ${stickyBg} ${padClass} pr-3 py-2 border-r border-slate-200 text-left">${acc.label}</td>`;
+          tbody += `<td class="px-4 py-2 text-right tabular-nums border-r border-slate-100 ${negClass}">${fmtNum(val)}</td>`;
+          tbody += `<td class="px-3 py-2 text-right tabular-nums text-slate-500 text-xs">${fmtAV(val, netRev)}</td>`;
           tbody += '</tr>';
         });
       }
 
       tbody += '</tbody>';
       table.innerHTML = thead + tbody;
+    }
+
+    function togglePanel() {
+      const panel = document.getElementById('launchPanel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        populateFilterOptions();
+        syncPanelFiltersToSelected();
+        renderEditorFields();
+      }
     }
 
     function populateFilterOptions() {
@@ -577,27 +749,23 @@
       if (!ev || !fSel) return;
 
       fSel.value = ev.id;
-      const pKey = ev.activePeriod || Object.keys(ev.entries || {}).sort()[0] || '2026-05';
+      const pKey = ev.activePeriod || Object.keys(ev.entries || {}).sort()[0] || '2026-12';
       const [y, mStr] = pKey.split('-');
       if (YEARS.includes(y)) ySel.value = y;
       const mIdx = (parseInt(mStr, 10) || 1) - 1;
       if (mIdx >= 0 && mIdx < 12) mSel.value = String(mIdx);
+
+      if (!document.getElementById('launchPanel').classList.contains('hidden')) {
+        renderEditorFields();
+      }
     }
 
     function onFilterChange() {
       const evId = document.getElementById('filterFeirinha').value;
-      const m = document.getElementById('filterMonth').value;
-      const y = document.getElementById('filterYear').value;
-      if (evId) {
-        selectedEventId = evId;
-        const ev = getSelectedEvent();
-        if (ev) {
-          ev.activePeriod = makePeriodKey(m, y);
-          saveState();
-        }
-      }
+      if (evId) selectedEventId = evId;
+      renderEventButtons();
+      renderEventControlsBar();
       renderEditorFields();
-      renderAll();
     }
 
     function renderEditorFields() {
@@ -608,7 +776,7 @@
       const ev = state.events.find(x => x.id === evId);
 
       if (!ev) {
-        container.innerHTML = '<p class="text-xs text-slate-500">Crie um relatório acima para lançar valores.</p>';
+        container.innerHTML = '<p class="text-xs text-slate-500">Crie um relatório para lançar ou editar valores.</p>';
         return;
       }
 
@@ -650,7 +818,7 @@
       selectedEventId = ev.id;
       saveState();
       renderAll();
-      setSaveStatus('Salvo com senha "0"');
+      updateCloudStatus('Alteração salva (senha "0" validada)');
     }
 
     function deletePeriodWithPassword() {
@@ -677,10 +845,9 @@
 
       saveState();
       populateFilterOptions();
-      syncPanelFiltersToSelected();
-      renderEditorFields();
       renderAll();
-      setSaveStatus('Excluído com senha "0"');
+      syncPanelFiltersToSelected();
+      updateCloudStatus('Exclusão concluída (senha "0" validada)');
     }
 
     function exportToExcel() {
@@ -710,25 +877,34 @@
     function initMonthYearSelects() {
       const newM = document.getElementById('newEventMonth');
       const newY = document.getElementById('newEventYear');
+      const addM = document.getElementById('addPeriodMonth');
+      const addY = document.getElementById('addPeriodYear');
+
       const mOpts = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
       const yOpts = YEARS.map(y => `<option value="${y}">${y}</option>`).join('');
+
       newM.innerHTML = mOpts;
+      addM.innerHTML = mOpts;
       newY.innerHTML = yOpts;
-      newM.value = '4'; // Mai
+      addY.innerHTML = yOpts;
+
+      newM.value = '11'; // Dez
+      addM.value = '11';
       newY.value = '2026';
+      addY.value = '2026';
     }
 
     function renderAll() {
       renderEventButtons();
+      renderEventControlsBar();
       renderTable();
     }
 
     initMonthYearSelects();
-    populateFilterOptions();
-    syncPanelFiltersToSelected();
-    renderEditorFields();
+    const cfg = loadCloudConfig();
+    document.getElementById('binIdInput').value = cfg.binId || DEFAULT_BIN_ID;
+    document.getElementById('apiKeyInput').value = cfg.apiKey || DEFAULT_API_KEY;
     renderAll();
-    syncRemoteLoad();
   </script>
 </body>
 </html>
