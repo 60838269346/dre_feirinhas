@@ -16,7 +16,7 @@
   </style>
 </head>
 <body class="min-h-screen p-3 md:p-6">
-  <div class="max-w-[1600px] mx-auto space-y-4">
+  <div class="max-w-[1800px] mx-auto space-y-4">
 
     <!-- Cabeçalho -->
     <div class="bg-white border border-slate-200/90 rounded-xl px-4 py-3.5 md:px-6 md:py-4 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -40,49 +40,23 @@
         <button onclick="exportToPDF()" class="px-3.5 py-2 text-xs md:text-sm font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
           Baixar PDF
         </button>
-        <button onclick="togglePanel()" class="px-4 py-2 text-xs md:text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
-          + Painel de Lançamentos
-        </button>
       </div>
     </div>
 
-    <!-- Seleção de Relatório / Feirinha e Exercício / Visão -->
-    <div class="bg-white border border-slate-200/90 rounded-xl p-4 md:p-5 shadow-sm">
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-        <div class="xl:col-span-9 space-y-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-            SELECIONE O RELATÓRIO / FEIRINHA
-          </span>
-          <div id="eventButtons" class="flex flex-wrap gap-2"></div>
-        </div>
+    <!-- Dois Quadrados Separados: Esquerda = Painel de Lançamentos | Direita = DRE -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
 
-        <div class="xl:col-span-3 space-y-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
-            EXERCÍCIO (PERÍODO / VISÃO)
-          </span>
-          <select id="exerciseSelect" onchange="onChangeExercise()" class="w-full px-3 py-2 text-xs md:text-sm font-medium border border-slate-300 rounded-lg bg-white text-slate-700">
-            <option value="SINGLE">Período Selecionado</option>
-            <option value="COMPARE">📊 Comparativo entre Períodos</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <!-- Painel Único de Lançamento (Criar Relatório, Filtros e Senha "0") -->
-    <div id="launchPanel" class="hidden bg-white border border-emerald-200 rounded-xl p-4 md:p-5 shadow-sm space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div>
+      <!-- QUADRADO 1: PAINEL DE LANÇAMENTOS -->
+      <section class="xl:col-span-5 bg-white border border-slate-200/90 rounded-xl p-4 md:p-5 shadow-sm space-y-4">
+        <div class="border-b border-slate-100 pb-3">
           <h2 class="text-base font-bold text-slate-900">Painel de Lançamentos</h2>
-          <p class="text-xs text-slate-500">Crie relatórios pontuais ou recorrentes, filtre por feirinha, mês e ano • Editar e Excluir exigem senha <strong class="text-slate-800">"0"</strong></p>
+          <p class="text-xs text-slate-500">Crie relatórios pontuais ou recorrentes, filtre por feirinha, mês e ano • Senha <strong class="text-slate-800">"0"</strong></p>
         </div>
-        <button onclick="togglePanel()" class="text-sm text-slate-500 hover:text-slate-800">Fechar ✕</button>
-      </div>
 
-      <!-- Criar Novo Relatório -->
-      <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-3">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Criar Novo Relatório</div>
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-          <div class="md:col-span-5">
+        <!-- Criar Novo Relatório -->
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Criar Novo Relatório</div>
+          <div>
             <label for="newEventName" class="block text-xs font-medium text-slate-600 mb-1">Nome da Feirinha / Relatório</label>
             <input
               id="newEventName"
@@ -92,82 +66,111 @@
               class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
             />
           </div>
-          <div class="md:col-span-3">
-            <label for="newEventType" class="block text-xs font-medium text-slate-600 mb-1">Recorrente ou Pontual</label>
-            <select id="newEventType" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
-              <option value="pontual">Pontual</option>
-              <option value="recorrente">Recorrente</option>
-            </select>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="newEventType" class="block text-xs font-medium text-slate-600 mb-1">Tipo</label>
+              <select id="newEventType" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+                <option value="pontual">Pontual</option>
+                <option value="recorrente">Recorrente</option>
+              </select>
+            </div>
+            <div>
+              <label for="newEventMonth" class="block text-xs font-medium text-slate-600 mb-1">Mês</label>
+              <select id="newEventMonth" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
+            </div>
+            <div>
+              <label for="newEventYear" class="block text-xs font-medium text-slate-600 mb-1">Ano</label>
+              <select id="newEventYear" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
+            </div>
           </div>
-          <div class="md:col-span-2">
-            <label for="newEventMonth" class="block text-xs font-medium text-slate-600 mb-1">Mês</label>
-            <select id="newEventMonth" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
-          </div>
-          <div class="md:col-span-2">
-            <label for="newEventYear" class="block text-xs font-medium text-slate-600 mb-1">Ano</label>
-            <select id="newEventYear" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
+          <div class="flex justify-end">
+            <button onclick="createNewEvent()" class="px-4 py-2 text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
+              + Criar relatório
+            </button>
           </div>
         </div>
-        <div class="flex justify-end">
-          <button onclick="createNewEvent()" class="px-4 py-2 text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
-            + Criar relatório
+
+        <!-- Filtros: Feirinha, Mês e Ano -->
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Filtrar por Feirinha, Mês e Ano</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="filterFeirinha" class="block text-xs font-medium text-slate-600 mb-1">Feirinha / Relatório</label>
+              <select id="filterFeirinha" onchange="onFilterChange()" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
+            </div>
+            <div>
+              <label for="filterMonth" class="block text-xs font-medium text-slate-600 mb-1">Mês</label>
+              <select id="filterMonth" onchange="onFilterChange()" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
+            </div>
+            <div>
+              <label for="filterYear" class="block text-xs font-medium text-slate-600 mb-1">Ano</label>
+              <select id="filterYear" onchange="onFilterChange()" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Campos de Lançamento -->
+        <div id="editorFields" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+
+        <!-- Botões Editar e Excluir com Senha "0" -->
+        <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-slate-100">
+          <button
+            onclick="deletePeriodWithPassword()"
+            class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition"
+          >
+            Excluir (Senha "0")
+          </button>
+          <button
+            onclick="editAndSaveWithPassword()"
+            class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition"
+          >
+            Editar / Salvar (Senha "0")
           </button>
         </div>
-      </div>
+      </section>
 
-      <!-- Filtros: Feirinha, Mês e Ano -->
-      <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-3">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Filtrar por Feirinha, Mês e Ano</div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div>
-            <label for="filterFeirinha" class="block text-xs font-medium text-slate-600 mb-1">Feirinha / Relatório</label>
-            <select id="filterFeirinha" onchange="onFilterChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
-          </div>
-          <div>
-            <label for="filterMonth" class="block text-xs font-medium text-slate-600 mb-1">Mês</label>
-            <select id="filterMonth" onchange="onFilterChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
-          </div>
-          <div>
-            <label for="filterYear" class="block text-xs font-medium text-slate-600 mb-1">Ano</label>
-            <select id="filterYear" onchange="onFilterChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
+      <!-- QUADRADO 2: RELATÓRIO / DRE -->
+      <section class="xl:col-span-7 space-y-4 min-w-0">
+
+        <!-- Seleção de Relatório / Feirinha e Exercício / Visão -->
+        <div class="bg-white border border-slate-200/90 rounded-xl p-4 md:p-5 shadow-sm">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-8 space-y-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                SELECIONE O RELATÓRIO / FEIRINHA
+              </span>
+              <div id="eventButtons" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="lg:col-span-4 space-y-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                EXERCÍCIO (PERÍODO / VISÃO)
+              </span>
+              <select id="exerciseSelect" onchange="onChangeExercise()" class="w-full px-3 py-2 text-xs md:text-sm font-medium border border-slate-300 rounded-lg bg-white text-slate-700">
+                <option value="SINGLE">Período Selecionado</option>
+                <option value="COMPARE">📊 Comparativo entre Períodos</option>
+              </select>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Campos de Lançamento -->
-      <div id="editorFields" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[380px] overflow-y-auto pr-1"></div>
-
-      <!-- Botões Editar e Excluir com Senha "0" -->
-      <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-slate-100">
-        <button
-          onclick="deletePeriodWithPassword()"
-          class="px-4 py-2 text-sm font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition"
-        >
-          Excluir (Senha "0")
-        </button>
-        <button
-          onclick="editAndSaveWithPassword()"
-          class="px-4 py-2 text-sm font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition"
-        >
-          Editar / Salvar (Senha "0")
-        </button>
-      </div>
-    </div>
-
-    <!-- Tabela da DRE -->
-    <div class="bg-white border border-slate-200/90 rounded-xl shadow-sm overflow-hidden">
-      <div class="p-4 md:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 id="tableTitle" class="text-base md:text-lg font-bold text-slate-900">DRE Detalhada</h2>
-          <p id="tableSubtitle" class="text-xs text-slate-500"></p>
+        <!-- Tabela da DRE -->
+        <div class="bg-white border border-slate-200/90 rounded-xl shadow-sm overflow-hidden">
+          <div class="p-4 md:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 id="tableTitle" class="text-base md:text-lg font-bold text-slate-900">DRE Detalhada</h2>
+              <p id="tableSubtitle" class="text-xs text-slate-500"></p>
+            </div>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto">
+              Base A.V.: Receita Líquida do respectivo período (100%)
+            </span>
+          </div>
+          <div class="table-wrap">
+            <table id="dreTable" class="w-full text-xs md:text-sm border-collapse"></table>
+          </div>
         </div>
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto">
-          Base A.V.: Receita Líquida do respectivo período (100%)
-        </span>
-      </div>
-      <div class="table-wrap">
-        <table id="dreTable" class="w-full text-xs md:text-sm border-collapse"></table>
-      </div>
+
+      </section>
     </div>
 
   </div>
@@ -284,9 +287,10 @@
           if (!selectedEventId || !state.events.some(ev => ev.id === selectedEventId)) {
             selectedEventId = state.events[0]?.id || null;
           }
-          renderAll();
           populateFilterOptions();
           syncPanelFiltersToSelected();
+          renderEditorFields();
+          renderAll();
         }
       } catch (e) {}
     }
@@ -349,9 +353,10 @@
       saveState();
 
       nameInp.value = '';
-      renderAll();
       populateFilterOptions();
       syncPanelFiltersToSelected();
+      renderEditorFields();
+      renderAll();
     }
 
     function computeEntryValues(rawEntry) {
@@ -409,7 +414,7 @@
       wrap.innerHTML = '';
 
       if (!state.events.length) {
-        wrap.innerHTML = '<span class="text-xs text-slate-400">Nenhum relatório criado ainda. Clique em "+ Painel de Lançamentos" para criar.</span>';
+        wrap.innerHTML = '<span class="text-xs text-slate-400">Nenhum relatório criado ainda. Crie um no Painel de Lançamentos ao lado.</span>';
         return;
       }
 
@@ -426,8 +431,9 @@
           selectedEventId = item.id;
           viewMode = 'SINGLE';
           document.getElementById('exerciseSelect').value = 'SINGLE';
-          renderAll();
           syncPanelFiltersToSelected();
+          renderEditorFields();
+          renderAll();
         };
         wrap.appendChild(btn);
       });
@@ -552,16 +558,6 @@
       table.innerHTML = thead + tbody;
     }
 
-    function togglePanel() {
-      const panel = document.getElementById('launchPanel');
-      panel.classList.toggle('hidden');
-      if (!panel.classList.contains('hidden')) {
-        populateFilterOptions();
-        syncPanelFiltersToSelected();
-        renderEditorFields();
-      }
-    }
-
     function populateFilterOptions() {
       const fSel = document.getElementById('filterFeirinha');
       fSel.innerHTML = state.events.map(ev => `<option value="${ev.id}">${ev.name}</option>`).join('');
@@ -586,10 +582,6 @@
       if (YEARS.includes(y)) ySel.value = y;
       const mIdx = (parseInt(mStr, 10) || 1) - 1;
       if (mIdx >= 0 && mIdx < 12) mSel.value = String(mIdx);
-
-      if (!document.getElementById('launchPanel').classList.contains('hidden')) {
-        renderEditorFields();
-      }
     }
 
     function onFilterChange() {
@@ -604,8 +596,8 @@
           saveState();
         }
       }
-      renderAll();
       renderEditorFields();
+      renderAll();
     }
 
     function renderEditorFields() {
@@ -685,8 +677,9 @@
 
       saveState();
       populateFilterOptions();
-      renderAll();
       syncPanelFiltersToSelected();
+      renderEditorFields();
+      renderAll();
       setSaveStatus('Excluído com senha "0"');
     }
 
@@ -731,6 +724,9 @@
     }
 
     initMonthYearSelects();
+    populateFilterOptions();
+    syncPanelFiltersToSelected();
+    renderEditorFields();
     renderAll();
     syncRemoteLoad();
   </script>
