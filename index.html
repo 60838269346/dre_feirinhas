@@ -31,8 +31,8 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <span id="cloudStatus" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 font-medium">
-          LocalStorage ativo
+        <span id="saveStatus" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 font-medium">
+          Dados salvos
         </span>
         <button onclick="exportToExcel()" class="px-3.5 py-2 text-xs md:text-sm font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
           Baixar Excel
@@ -68,7 +68,7 @@
       </div>
     </div>
 
-    <!-- Painel Único de Lançamento (Criar Relatório, Filtros, Senha "0" e JSONBin) -->
+    <!-- Painel Único de Lançamento (Criar Relatório, Filtros e Senha "0") -->
     <div id="launchPanel" class="hidden bg-white border border-emerald-200 rounded-xl p-4 md:p-5 shadow-sm space-y-5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
@@ -152,26 +152,6 @@
           Editar / Salvar (Senha "0")
         </button>
       </div>
-
-      <!-- Configuração JSONBin -->
-      <div class="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-3">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Sincronização na Nuvem (JSONBin.io)</div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">BIN ID</label>
-            <input id="binIdInput" type="text" placeholder="6b2435501b791d55a1fb4609" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">X-Master-Key</label>
-            <input id="apiKeyInput" type="password" placeholder="$2a$10$..." class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white" />
-          </div>
-          <div class="flex items-end gap-2">
-            <button onclick="saveCloudConfig()" class="px-3 py-1.5 text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-900 text-white">Salvar Config</button>
-            <button onclick="pushToJSONBin()" class="px-3 py-1.5 text-sm font-medium rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white">Enviar p/ Nuvem</button>
-            <button onclick="pullFromJSONBin()" class="px-3 py-1.5 text-sm font-medium rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700">Baixar Nuvem</button>
-          </div>
-        </div>
-      </div>
     </div>
 
     <!-- Tabela da DRE -->
@@ -193,8 +173,8 @@
   </div>
 
   <script>
-    const DEFAULT_BIN_ID = '6b2435501b791d55a1fb4609';
-    const DEFAULT_API_KEY = '$2a$10$2gRuysiXM85zMZ4OTG2dU.AEaN0WyPHJveZ2wy62/tqidY73EOJBS';
+    const CLOUD_BIN_ID = '6b2435501b791d55a1fb4609';
+    const CLOUD_API_KEY = '$2a$10$2gRuysiXM85zMZ4OTG2dU.AEaN0WyPHJveZ2wy62/tqidY73EOJBS';
     const ACTION_PASSWORD = '0';
 
     const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -237,7 +217,6 @@
     ];
 
     const STORAGE_KEY = 'dre_feirinhas_ref_v1';
-    const CLOUD_CFG_KEY = 'dre_feirinhas_jsonbin_cfg_v1';
 
     let state = loadState();
     let selectedEventId = state.events[0]?.id || null;
@@ -274,8 +253,48 @@
       return { events: [] };
     }
 
+    function setSaveStatus(msg) {
+      const el = document.getElementById('saveStatus');
+      if (el) el.textContent = msg;
+    }
+
+    async function syncRemoteSave() {
+      try {
+        await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(CLOUD_BIN_ID)}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': CLOUD_API_KEY
+          },
+          body: JSON.stringify(state)
+        });
+      } catch (e) {}
+    }
+
+    async function syncRemoteLoad() {
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(CLOUD_BIN_ID)}/latest`, {
+          headers: { 'X-Master-Key': CLOUD_API_KEY }
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json.record && Array.isArray(json.record.events)) {
+          state = json.record;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (!selectedEventId || !state.events.some(ev => ev.id === selectedEventId)) {
+            selectedEventId = state.events[0]?.id || null;
+          }
+          renderAll();
+          populateFilterOptions();
+          syncPanelFiltersToSelected();
+        }
+      } catch (e) {}
+    }
+
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      setSaveStatus('Dados salvos');
+      syncRemoteSave();
     }
 
     function checkActionPassword() {
@@ -316,7 +335,7 @@
       const newEv = {
         id,
         name,
-        type: typeSel.value, // 'pontual' | 'recorrente'
+        type: typeSel.value,
         activePeriod: periodKey,
         entries: {
           [periodKey]: createEmptyEntry()
@@ -333,84 +352,6 @@
       renderAll();
       populateFilterOptions();
       syncPanelFiltersToSelected();
-      updateCloudStatus('Relatório criado');
-    }
-
-    function loadCloudConfig() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
-        return {
-          binId: parsed.binId || DEFAULT_BIN_ID,
-          apiKey: parsed.apiKey || DEFAULT_API_KEY
-        };
-      } catch (e) {
-        return { binId: DEFAULT_BIN_ID, apiKey: DEFAULT_API_KEY };
-      }
-    }
-
-    function saveCloudConfig() {
-      const binId = (document.getElementById('binIdInput').value || DEFAULT_BIN_ID).trim();
-      const apiKey = (document.getElementById('apiKeyInput').value || DEFAULT_API_KEY).trim();
-      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ binId, apiKey }));
-      updateCloudStatus('Config salva');
-    }
-
-    function updateCloudStatus(msg) {
-      document.getElementById('cloudStatus').textContent = msg;
-    }
-
-    async function pushToJSONBin() {
-      const { binId, apiKey } = loadCloudConfig();
-      if (!binId || !apiKey) {
-        alert('Preencha o BIN ID e a X-Master-Key antes de enviar para a nuvem.');
-        return;
-      }
-      updateCloudStatus('Enviando para JSONBin...');
-      try {
-        const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Master-Key': apiKey
-          },
-          body: JSON.stringify(state)
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        updateCloudStatus('Sincronizado JSONBin ✓');
-      } catch (err) {
-        updateCloudStatus('Erro JSONBin');
-        alert('Falha ao enviar para JSONBin: ' + err.message);
-      }
-    }
-
-    async function pullFromJSONBin() {
-      const { binId, apiKey } = loadCloudConfig();
-      if (!binId || !apiKey) {
-        alert('Preencha o BIN ID e a X-Master-Key antes de baixar da nuvem.');
-        return;
-      }
-      updateCloudStatus('Baixando do JSONBin...');
-      try {
-        const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
-          headers: { 'X-Master-Key': apiKey }
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const json = await res.json();
-        if (json.record && Array.isArray(json.record.events)) {
-          state = json.record;
-          saveState();
-          selectedEventId = state.events[0]?.id || null;
-          renderAll();
-          populateFilterOptions();
-          syncPanelFiltersToSelected();
-          updateCloudStatus('Carregado da nuvem ✓');
-        } else {
-          throw new Error('Formato inválido');
-        }
-      } catch (err) {
-        updateCloudStatus('Erro JSONBin');
-        alert('Falha ao baixar do JSONBin: ' + err.message);
-      }
     }
 
     function computeEntryValues(rawEntry) {
@@ -717,7 +658,7 @@
       selectedEventId = ev.id;
       saveState();
       renderAll();
-      updateCloudStatus('Salvo (senha "0")');
+      setSaveStatus('Salvo com senha "0"');
     }
 
     function deletePeriodWithPassword() {
@@ -746,7 +687,7 @@
       populateFilterOptions();
       renderAll();
       syncPanelFiltersToSelected();
-      updateCloudStatus('Excluído (senha "0")');
+      setSaveStatus('Excluído com senha "0"');
     }
 
     function exportToExcel() {
@@ -790,10 +731,8 @@
     }
 
     initMonthYearSelects();
-    const cfg = loadCloudConfig();
-    document.getElementById('binIdInput').value = cfg.binId || DEFAULT_BIN_ID;
-    document.getElementById('apiKeyInput').value = cfg.apiKey || DEFAULT_API_KEY;
     renderAll();
+    syncRemoteLoad();
   </script>
 </body>
 </html>
