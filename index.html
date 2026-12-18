@@ -193,7 +193,7 @@
       { id: 'icms', label: '(-) ICMS', type: 'input', sign: -1, indent: true },
       { id: 'cofins', label: '(-) COFINS', type: 'input', sign: -1, indent: true },
       { id: 'receita_liquida', label: '(=) RECEITA LIQUIDA', type: 'formula', subtotal: true },
-      { id: 'cmv', label: '(=) CMV', type: 'input', sign: -1, subtotal: true },
+      { id: 'cmv', label: '(=) CMV', type: 'sum', sign: -1, subtotal: true, children: ['cmv_mercadorias', 'perdas_avarias'] },
       { id: 'cmv_mercadorias', label: '(-) Custo de Mercadoria Revendidas', type: 'input', sign: -1, indent: true },
       { id: 'perdas_avarias', label: '(-) Perdas e Avarias', type: 'input', sign: -1, indent: true },
       { id: 'lucro_bruto', label: '(=) LUCRO BRUTO', type: 'formula', subtotal: true },
@@ -403,7 +403,8 @@
       });
       ACCOUNTS.forEach(acc => {
         if (acc.type === 'sum' && Array.isArray(acc.children)) {
-          v[acc.id] = acc.children.reduce((sum, cid) => sum + (Number(v[cid]) || 0), 0);
+          const rawSum = acc.children.reduce((sum, cid) => sum + (Number(v[cid]) || 0), 0);
+          v[acc.id] = acc.id === 'cmv' ? -Math.abs(rawSum) : rawSum;
         }
       });
       const receita = Number(v.receita) || 0;
