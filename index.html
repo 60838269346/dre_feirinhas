@@ -121,96 +121,84 @@
       </div>
     </div>
 
-    <!-- Painel de Lançamento (Estilo Card Limpo) -->
-    <div id="launchPanel" class="hidden max-w-4xl mx-auto w-full bg-[#f5f8f7] border border-slate-200/90 rounded-2xl p-6 md:p-8 shadow-sm space-y-5">
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Novo Lançamento na DRE</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Gravar sem senha • Excluir ou deletar exigem senha <strong class="text-slate-700">"0"</strong></p>
-        </div>
-        <button onclick="closePanel()" class="text-xs font-medium text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg hover:bg-white/70 transition">
-          Fechar ✕
-        </button>
+    <!-- Painel de Lançamento (Fiel ao design da imagem) -->
+    <div id="launchPanel" class="hidden max-w-3xl mx-auto w-full bg-white border border-slate-200/90 rounded-2xl p-6 md:p-8 shadow-sm space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-sm font-bold tracking-wide text-slate-800 uppercase">Novo Lançamento</h2>
+        <button onclick="closePanel()" class="text-xs text-slate-400 hover:text-slate-700 transition">Fechar ✕</button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-        <div class="md:col-span-6">
-          <label for="filterFeirinha" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-            Feirinha / Relatório
-          </label>
-          <select id="filterFeirinha" onchange="onFilterChange()" class="w-full px-4 py-3 text-sm text-slate-800 bg-white border border-slate-300/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/30"></select>
-        </div>
-        <div class="md:col-span-3">
-          <label for="filterMonth" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-            Mês
-          </label>
-          <select id="filterMonth" onchange="onFilterChange()" class="w-full px-4 py-3 text-sm text-slate-800 bg-white border border-slate-300/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/30"></select>
-        </div>
-        <div class="md:col-span-3">
-          <label for="filterYear" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+      <div class="space-y-4">
+        <!-- Exercício (Ano) -->
+        <div>
+          <label for="filterYear" class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase mb-1.5">
             Exercício (Ano)
           </label>
-          <select id="filterYear" onchange="onFilterChange()" class="w-full px-4 py-3 text-sm text-slate-800 bg-white border border-slate-300/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/30"></select>
+          <select id="filterYear" onchange="onFilterChange()" class="w-full px-4 py-3 text-sm text-slate-800 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-slate-300"></select>
         </div>
-      </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-        <div class="md:col-span-7">
-          <label for="launchAccountSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-            Tipo de Linha na DRE
+        <!-- Mês -->
+        <div>
+          <label for="filterMonth" class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase mb-1.5">
+            Mês
           </label>
-          <select id="launchAccountSelect" onchange="syncLaunchValueFromAccount()" class="w-full px-4 py-3 text-sm text-slate-800 bg-white border border-slate-300/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/30"></select>
+          <select id="filterMonth" onchange="onFilterChange()" class="w-full px-4 py-3 text-sm text-slate-800 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-slate-300"></select>
         </div>
-        <div class="md:col-span-5">
-          <label for="launchValueInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-            Valor (R$)
+
+        <!-- Selecione o Relatório / Feirinha -->
+        <div>
+          <label for="filterFeirinha" class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase mb-1.5">
+            Selecione o Relatório / Feirinha
           </label>
-          <input id="launchValueInput" type="number" step="0.01" placeholder="0.00" class="w-full px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 bg-white border border-slate-300/90 rounded-xl tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600/30" />
+          <select id="filterFeirinha" onchange="onFilterChange()" class="w-full px-4 py-3 text-sm text-slate-800 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-slate-300"></select>
         </div>
-      </div>
 
-      <div>
-        <label for="launchNotesInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-          Descrição / Histórico
-        </label>
-        <input id="launchNotesInput" type="text" placeholder="Ex: Faturamento da feira, repasse, observação..." class="w-full px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 bg-white border border-slate-300/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600/30" />
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="deletePeriodWithPassword()" class="px-4 py-2.5 text-xs font-semibold rounded-lg text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition">
-            Excluir Período (Senha "0")
-          </button>
-          <button onclick="deleteEventWithPassword()" class="px-4 py-2.5 text-xs font-semibold rounded-lg text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
-            Deletar Relatório (Senha "0")
-          </button>
+        <!-- Tipo de Linha na DRE + Valor (Lado a Lado) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="launchAccountSelect" class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase mb-1.5">
+              Tipo de Linha na DRE
+            </label>
+            <select id="launchAccountSelect" onchange="syncLaunchValueFromAccount()" class="w-full px-4 py-3 text-sm text-slate-800 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-slate-300"></select>
+          </div>
+          <div>
+            <label for="launchValueInput" class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase mb-1.5">
+              Valor (R$)
+            </label>
+            <input id="launchValueInput" type="number" step="0.01" placeholder="0.00" class="w-full px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 bg-white border border-slate-200 rounded-xl tabular-nums focus:outline-none focus:ring-1 focus:ring-slate-300" />
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="saveSingleLaunch()" class="px-6 py-2.5 text-sm font-semibold rounded-lg bg-[#058258] hover:bg-[#046b48] text-white shadow-sm transition">
+
+        <!-- Descrição / Histórico -->
+        <div>
+          <label for="launchNotesInput" class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase mb-1.5">
+            Descrição / Histórico
+          </label>
+          <input id="launchNotesInput" type="text" placeholder="Ex: Faturamento anual, repasse, observação..." class="w-full px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-slate-300" />
+        </div>
+
+        <!-- Ações do Formulário -->
+        <div class="flex items-center justify-end pt-2">
+          <button onclick="saveSingleLaunch()" class="px-6 py-2.5 text-sm font-semibold rounded-xl bg-[#058258] hover:bg-[#046b48] text-white shadow-sm transition">
             Salvar Lançamento
           </button>
         </div>
       </div>
 
-      <!-- Lançamentos Registrados (Estilo da imagem) -->
-      <div class="pt-5 border-t border-slate-200/80 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div class="flex items-center gap-3">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Lançamentos Registrados</span>
-            <button type="button" onclick="openDreFromPanel()" class="text-xs font-semibold text-blue-700 hover:underline">
-              Ver DRE →
-            </button>
-          </div>
+      <!-- Lançamentos Registrados (Idêntico à imagem) -->
+      <div class="pt-6 border-t border-slate-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold tracking-wider text-slate-600 uppercase">Lançamentos Registrados</span>
           <div class="flex items-center gap-2">
-            <select id="regFilterYear" onchange="renderRegisteredLaunches()" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg"></select>
-            <select id="regFilterMonth" onchange="renderRegisteredLaunches()" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg"></select>
+            <select id="regFilterYear" onchange="renderRegisteredLaunches()" class="px-2.5 py-1.5 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none"></select>
+            <select id="regFilterMonth" onchange="renderRegisteredLaunches()" class="px-2.5 py-1.5 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none"></select>
           </div>
         </div>
-        <div id="registeredLaunchesList" class="space-y-2 max-h-[300px] overflow-y-auto pr-1"></div>
+        <div id="registeredLaunchesList" class="space-y-2 max-h-[260px] overflow-y-auto pr-1"></div>
       </div>
 
-      <!-- Configuração JSONBin (Recolhida) -->
-      <details class="pt-2 border-t border-slate-200/80">
+      <!-- Sincronização JSONBin (Recolhido) -->
+      <details class="pt-3 border-t border-slate-100">
         <summary class="cursor-pointer text-[11px] font-bold uppercase tracking-wider text-slate-500 hover:text-slate-800">
           Sincronização na Nuvem (JSONBin.io)
         </summary>
@@ -292,8 +280,8 @@
     const CLOUD_CFG_KEY = 'dre_feirinhas_jsonbin_cfg_v1';
     let state = loadState();
     let selectedEventId = state.events[0]?.id || null;
-    let viewMode = 'SINGLE'; // 'SINGLE' | 'COMPARE'
-    let activeTab = 'relatorios'; // 'relatorios' | 'dre'
+    let viewMode = 'SINGLE';
+    let activeTab = 'relatorios';
     let isPanelOpen = false;
 
     function syncSectionVisibility() {
@@ -332,12 +320,6 @@
 
     function switchTab(tab) {
       activeTab = tab === 'dre' ? 'dre' : 'relatorios';
-      isPanelOpen = false;
-      syncSectionVisibility();
-    }
-
-    function openDreFromPanel() {
-      activeTab = 'dre';
       isPanelOpen = false;
       syncSectionVisibility();
     }
@@ -868,7 +850,7 @@
       list.innerHTML = rows.map(r => {
         const subText = r.note ? `${r.accLabel} • ${r.note}` : `${r.accLabel} - Lançamento DRE`;
         return `
-          <div class="bg-white border border-slate-200/90 rounded-xl px-4 py-3 flex items-center justify-between gap-3 shadow-2xs">
+          <div class="bg-white border border-slate-200/90 rounded-xl px-4 py-3 flex items-center justify-between gap-3 shadow-sm hover:border-slate-300 transition">
             <div class="min-w-0">
               <div class="text-sm font-bold text-slate-800 truncate">${r.evName} (${formatPeriodNumeric(r.pKey)})</div>
               <div class="text-xs text-slate-500 truncate">${subText}: <strong class="tabular-nums ${r.val < 0 ? 'text-rose-600' : 'text-slate-800'}">${fmtNum(r.val)}</strong></div>
@@ -915,8 +897,10 @@
       const m = document.getElementById('filterMonth').value;
       const y = document.getElementById('filterYear').value;
       const accId = document.getElementById('launchAccountSelect').value;
-      const val = parseFloat(document.getElementById('launchValueInput').value) || 0;
-      const note = (document.getElementById('launchNotesInput').value || '').trim();
+      const valInp = document.getElementById('launchValueInput');
+      const notesInp = document.getElementById('launchNotesInput');
+      const val = parseFloat(valInp.value) || 0;
+      const note = (notesInp.value || '').trim();
 
       const ev = state.events.find(x => x.id === evId);
       if (!ev) {
@@ -937,50 +921,9 @@
       ev.activePeriod = pKey;
       selectedEventId = ev.id;
       saveState();
+      valInp.value = '';
       renderEventButtons();
       renderEventControlsBar();
-      renderRegisteredLaunches();
-    }
-
-    function deletePeriodWithPassword() {
-      if (!checkActionPassword()) return;
-      const evId = document.getElementById('filterFeirinha').value;
-      const m = document.getElementById('filterMonth').value;
-      const y = document.getElementById('filterYear').value;
-      const ev = state.events.find(x => x.id === evId);
-      if (!ev) return;
-      const pKey = makePeriodKey(m, y);
-      if (ev.entries && ev.entries[pKey]) {
-        delete ev.entries[pKey];
-      }
-      const remaining = Object.keys(ev.entries || {}).sort();
-      if (remaining.length === 0) {
-        ev.entries[pKey] = createEmptyEntry();
-        ev.activePeriod = pKey;
-      } else {
-        ev.activePeriod = remaining[remaining.length - 1];
-      }
-      saveState();
-      populateFilterOptions();
-      renderEventButtons();
-      renderEventControlsBar();
-      syncPanelFiltersToSelected();
-    }
-
-    function deleteEventWithPassword() {
-      if (!checkActionPassword()) return;
-      const evId = document.getElementById('filterFeirinha').value;
-      const ev = state.events.find(x => x.id === evId);
-      if (!ev) return;
-      if (!confirm(`Deletar o relatório "${ev.name}" e todos os períodos dele?`)) return;
-
-      state.events = state.events.filter(x => x.id !== ev.id);
-      selectedEventId = state.events[0]?.id || null;
-      saveState();
-      populateFilterOptions();
-      renderEventButtons();
-      renderEventControlsBar();
-      syncPanelFiltersToSelected();
       renderRegisteredLaunches();
     }
 
