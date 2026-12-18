@@ -17,7 +17,6 @@
 </head>
 <body class="min-h-screen p-3 md:p-6">
   <div class="max-w-[1600px] mx-auto space-y-4">
-
     <!-- Cabeçalho -->
     <div class="bg-white border border-slate-200 rounded-xl p-4 md:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div>
@@ -40,20 +39,24 @@
       </div>
     </div>
 
-    <!-- Criar Novo Relatório + Seleção -->
-    <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-4">
+    <!-- Abas de Navegação -->
+    <div class="flex flex-wrap gap-2 bg-white border border-slate-200 rounded-xl p-2 shadow-sm">
+      <button id="tabBtnRelatorios" onclick="switchTab('relatorios')" class="px-4 py-2 text-sm font-semibold rounded-lg bg-slate-900 text-white transition">
+        1. Relatórios e Períodos
+      </button>
+      <button id="tabBtnDre" onclick="switchTab('dre')" class="px-4 py-2 text-sm font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        2. DRE Detalhada
+      </button>
+    </div>
+
+    <!-- Aba 1: Criar Novo Relatório + Seleção -->
+    <div id="sectionRelatorios" class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-4">
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
         <div class="md:col-span-5">
           <label for="newEventName" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
             Criar novo relatório
           </label>
-          <input
-            id="newEventName"
-            type="text"
-            placeholder="Ex.: Feirinha I, FEIRINHA II, Castanheira..."
-            onkeydown="if(event.key==='Enter') createNewEvent()"
-            class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+          <input id="newEventName" type="text" placeholder="Ex.: Feirinha I, FEIRINHA II, Castanheira..." onkeydown="if(event.key==='Enter') createNewEvent()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div class="md:col-span-3">
           <label for="newEventType" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
@@ -79,10 +82,7 @@
       </div>
 
       <div class="flex justify-end">
-        <button
-          onclick="createNewEvent()"
-          class="px-4 py-2 text-sm font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition"
-        >
+        <button onclick="createNewEvent()" class="px-4 py-2 text-sm font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition">
           + Criar relatório
         </button>
       </div>
@@ -100,7 +100,6 @@
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1.5">Visualização</span>
             <div id="viewModeButtons" class="flex flex-wrap gap-2"></div>
           </div>
-
           <div id="periodSelectorWrap" class="hidden">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1.5">Período (Mês/Ano)</span>
             <div class="flex flex-wrap items-center gap-2">
@@ -112,7 +111,6 @@
               </button>
             </div>
           </div>
-
           <div id="compareBaseWrap" class="hidden">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-1.5">Base Comparativa</span>
             <select id="compareBaseSelect" onchange="renderTable()" class="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
@@ -121,7 +119,6 @@
             </select>
           </div>
         </div>
-
         <div class="text-xs text-slate-500">
           Base A.V.: <strong class="text-slate-700">Receita Líquida</strong> (100,00%)
         </div>
@@ -162,18 +159,11 @@
 
       <!-- Ações de Editar e Excluir (Senha "0") -->
       <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-slate-100">
-        <button
-          onclick="deletePeriodWithPassword()"
-          class="px-4 py-2 text-sm font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition"
-        >
+        <button onclick="deletePeriodWithPassword()" class="px-4 py-2 text-sm font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition">
           Excluir (Senha "0")
         </button>
-
         <div class="flex flex-wrap gap-2">
-          <button
-            onclick="editAndSaveWithPassword()"
-            class="px-4 py-2 text-sm font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition"
-          >
+          <button onclick="editAndSaveWithPassword()" class="px-4 py-2 text-sm font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition">
             Editar / Salvar (Senha "0")
           </button>
         </div>
@@ -200,8 +190,8 @@
       </div>
     </div>
 
-    <!-- Tabela Principal da DRE -->
-    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+    <!-- Aba 2: Tabela Principal da DRE -->
+    <div id="sectionDre" class="hidden bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
       <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <h2 id="tableTitle" class="text-base md:text-lg font-bold text-slate-900">DRE Detalhada</h2>
@@ -212,17 +202,14 @@
         <table id="dreTable" class="w-full text-xs md:text-sm border-collapse"></table>
       </div>
     </div>
-
   </div>
 
   <script>
     const DEFAULT_BIN_ID = '6b2435501b791d55a1fb4609';
     const DEFAULT_API_KEY = '$2a$10$2gRuysiXM85zMZ4OTG2dU.AEaN0WyPHJveZ2wy62/tqidY73EOJBS';
     const ACTION_PASSWORD = '0';
-
     const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
     const YEARS = ['2027', '2026', '2025', '2024', '2023'];
-
     const ACCOUNTS = [
       { id: 'receita', label: '(=) RECEITA', type: 'input', sign: 1 },
       { id: 'impostos_vendas', label: '(=) IMPOSTOS S/VENDAS', type: 'sum', sign: -1, children: ['pis', 'icms', 'cofins'] },
@@ -261,10 +248,34 @@
 
     const STORAGE_KEY = 'dre_feirinhas_mes_ano_v1';
     const CLOUD_CFG_KEY = 'dre_feirinhas_jsonbin_cfg_v1';
-
     let state = loadState();
     let selectedEventId = state.events[0]?.id || null;
     let viewMode = 'SINGLE'; // 'SINGLE' | 'COMPARE'
+    let activeTab = 'relatorios'; // 'relatorios' | 'dre'
+
+    function switchTab(tab) {
+      activeTab = tab === 'dre' ? 'dre' : 'relatorios';
+      const secRel = document.getElementById('sectionRelatorios');
+      const secDre = document.getElementById('sectionDre');
+      const btnRel = document.getElementById('tabBtnRelatorios');
+      const btnDre = document.getElementById('tabBtnDre');
+
+      const activeCls = 'px-4 py-2 text-sm font-semibold rounded-lg bg-slate-900 text-white transition';
+      const inactiveCls = 'px-4 py-2 text-sm font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+
+      if (activeTab === 'dre') {
+        secRel.classList.add('hidden');
+        secDre.classList.remove('hidden');
+        btnRel.className = inactiveCls;
+        btnDre.className = activeCls;
+        renderTable();
+      } else {
+        secDre.classList.add('hidden');
+        secRel.classList.remove('hidden');
+        btnDre.className = inactiveCls;
+        btnRel.className = activeCls;
+      }
+    }
 
     function makePeriodKey(monthIdx, year) {
       const m = String(Number(monthIdx) + 1).padStart(2, '0');
@@ -320,32 +331,25 @@
       const typeSel = document.getElementById('newEventType');
       const mSel = document.getElementById('newEventMonth');
       const ySel = document.getElementById('newEventYear');
-
       const name = (nameInp.value || '').trim();
       if (!name) {
         alert('Digite o nome do relatório ou feirinha.');
         nameInp.focus();
         return;
       }
-
       const periodKey = makePeriodKey(mSel.value, ySel.value);
       const id = 'ev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-
       const newEv = {
         id,
         name,
-        type: typeSel.value, // 'pontual' | 'recorrente'
+        type: typeSel.value,
         activePeriod: periodKey,
-        entries: {
-          [periodKey]: createEmptyEntry()
-        }
+        entries: { [periodKey]: createEmptyEntry() }
       };
-
       state.events.push(newEv);
       selectedEventId = id;
       viewMode = 'SINGLE';
       saveState();
-
       nameInp.value = '';
       renderAll();
       syncPanelFiltersToSelected();
@@ -358,7 +362,6 @@
       const m = document.getElementById('addPeriodMonth').value;
       const y = document.getElementById('addPeriodYear').value;
       const key = makePeriodKey(m, y);
-
       if (!ev.entries[key]) {
         ev.entries[key] = createEmptyEntry();
       }
@@ -373,10 +376,7 @@
     function loadCloudConfig() {
       try {
         const parsed = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
-        return {
-          binId: parsed.binId || DEFAULT_BIN_ID,
-          apiKey: parsed.apiKey || DEFAULT_API_KEY
-        };
+        return { binId: parsed.binId || DEFAULT_BIN_ID, apiKey: parsed.apiKey || DEFAULT_API_KEY };
       } catch (e) {
         return { binId: DEFAULT_BIN_ID, apiKey: DEFAULT_API_KEY };
       }
@@ -403,10 +403,7 @@
       try {
         const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}`, {
           method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Master-Key': apiKey
-          },
+          headers: { 'Content-Type': 'application/json', 'X-Master-Key': apiKey },
           body: JSON.stringify(state)
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -453,25 +450,20 @@
           v[acc.id] = Number(rawEntry?.[acc.id]) || 0;
         }
       });
-
       ACCOUNTS.forEach(acc => {
         if (acc.type === 'sum' && Array.isArray(acc.children)) {
           v[acc.id] = acc.children.reduce((sum, cid) => sum + (Number(v[cid]) || 0), 0);
         }
       });
-
       const receita = Number(v.receita) || 0;
       const impostos = Number(v.impostos_vendas) || 0;
       v.receita_liquida = receita - impostos;
-
       const cmv = Number(v.cmv) || 0;
       v.lucro_bruto = v.receita_liquida - cmv;
-
       const sga = Number(v.sga) || 0;
       const despTrib = Number(v.despesas_tributarias) || 0;
       const aluguel = Number(v.aluguel) || 0;
       v.ebtida = v.lucro_bruto - sga - despTrib - aluguel;
-
       return v;
     }
 
@@ -499,25 +491,22 @@
     function renderEventButtons() {
       const wrap = document.getElementById('eventButtons');
       wrap.innerHTML = '';
-
       if (!state.events.length) {
         wrap.innerHTML = '<span class="text-xs text-slate-400">Nenhum relatório criado. Digite o nome acima e clique em "+ Criar relatório".</span>';
         return;
       }
-
       state.events.forEach(ev => {
         const active = ev.id === selectedEventId;
         const badge = ev.type === 'recorrente' ? 'Recorrente' : 'Pontual';
         const btn = document.createElement('button');
         btn.innerHTML = `${ev.name} <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded ${active ? 'bg-blue-500 text-white' : 'bg-slate-200 text-slate-600'}">${badge}</span>`;
-        btn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-          active ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-        }`;
+        btn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${active ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
         btn.onclick = () => {
           selectedEventId = ev.id;
           if (ev.type === 'pontual') viewMode = 'SINGLE';
           renderAll();
           syncPanelFiltersToSelected();
+          switchTab('dre');
         };
         wrap.appendChild(btn);
       });
@@ -531,45 +520,38 @@
         return;
       }
       bar.classList.remove('hidden');
-
       const periods = Object.keys(ev.entries || {}).sort();
       if (!ev.activePeriod || !ev.entries[ev.activePeriod]) {
         ev.activePeriod = periods[periods.length - 1] || makePeriodKey(11, '2026');
       }
-
       const modeWrap = document.getElementById('viewModeButtons');
       modeWrap.innerHTML = '';
-
       const modes = [{ key: 'SINGLE', label: 'Período Selecionado' }];
       if (ev.type === 'recorrente') {
         modes.push({ key: 'COMPARE', label: '📊 Comparativo entre Períodos' });
       }
-
       modes.forEach(m => {
         const active = viewMode === m.key;
         const b = document.createElement('button');
         b.textContent = m.label;
-        b.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-          active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-        }`;
+        b.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
         b.onclick = () => {
           viewMode = m.key;
           renderEventControlsBar();
           renderTable();
+          switchTab('dre');
         };
         modeWrap.appendChild(b);
       });
 
       const pSelWrap = document.getElementById('periodSelectorWrap');
       const compWrap = document.getElementById('compareBaseWrap');
-
       if (ev.type === 'recorrente' && viewMode === 'COMPARE') {
         pSelWrap.classList.add('hidden');
         compWrap.classList.remove('hidden');
       } else {
         pSelWrap.classList.remove('hidden');
         compWrap.classList.add('hidden');
-
         const sel = document.getElementById('activePeriodSelect');
         sel.innerHTML = periods.map(p => `<option value="${p}">${formatPeriodLabel(p)}</option>`).join('');
         sel.value = ev.activePeriod;
@@ -590,17 +572,14 @@
       const titleEl = document.getElementById('tableTitle');
       const subEl = document.getElementById('tableSubtitle');
       const ev = getSelectedEvent();
-
       if (!ev) {
         titleEl.textContent = 'DRE Detalhada';
-        subEl.textContent = 'Crie um relatório acima ou abra o Painel de Lançamento para começar.';
+        subEl.textContent = 'Crie um relatório na aba "1. Relatórios e Períodos" ou abra o Painel de Lançamento para começar.';
         table.innerHTML = '';
         return;
       }
-
       const periods = Object.keys(ev.entries || {}).sort();
       const baseMode = document.getElementById('compareBaseSelect')?.value || 'previous';
-
       let thead = '';
       let tbody = '<tbody>';
 
@@ -609,11 +588,8 @@
         subEl.textContent = baseMode === 'previous'
           ? 'Comparação período a período (Mês/Ano): Valor, Análise Vertical (base Receita Líquida) e Variação vs. Período Anterior'
           : 'Comparação vs. Média dos demais períodos: Valor, Análise Vertical (base Receita Líquida) e Variação vs. Média';
-
         const computedByPeriod = {};
-        periods.forEach(p => {
-          computedByPeriod[p] = computeEntryValues(ev.entries[p]);
-        });
+        periods.forEach(p => { computedByPeriod[p] = computeEntryValues(ev.entries[p]); });
 
         thead = '<thead><tr class="bg-slate-800 text-white">';
         thead += '<th class="sticky-col bg-slate-800 text-left px-3 py-2.5 border-r border-slate-700">Estrutura da DRE</th>';
@@ -628,29 +604,19 @@
           const isSub = !!acc.subtotal;
           const isSum = acc.type === 'sum';
           const isHighlight = !!acc.highlight;
-
           let rowClass = 'border-b border-slate-100 hover:bg-blue-50/40';
           let stickyBg = 'bg-white';
-          if (isHighlight) {
-            rowClass = 'bg-blue-50 border-y-2 border-blue-200 font-bold text-slate-900';
-            stickyBg = 'bg-blue-50';
-          } else if (isSub) {
-            rowClass = 'bg-slate-100/90 font-semibold text-slate-900 border-y border-slate-200';
-            stickyBg = 'bg-slate-100';
-          } else if (isSum) {
-            rowClass = 'bg-slate-50/60 font-semibold text-slate-800';
-            stickyBg = 'bg-slate-50';
-          }
-
+          if (isHighlight) { rowClass = 'bg-blue-50 border-y-2 border-blue-200 font-bold text-slate-900'; stickyBg = 'bg-blue-50'; }
+          else if (isSub) { rowClass = 'bg-slate-100/90 font-semibold text-slate-900 border-y border-slate-200'; stickyBg = 'bg-slate-100'; }
+          else if (isSum) { rowClass = 'bg-slate-50/60 font-semibold text-slate-800'; stickyBg = 'bg-slate-50'; }
           const padClass = acc.indent ? 'pl-7 text-slate-600' : 'pl-3';
+
           tbody += `<tr class="${rowClass}">`;
           tbody += `<td class="sticky-col ${stickyBg} ${padClass} pr-3 py-2 border-r border-slate-200 text-left">${acc.label}</td>`;
-
           periods.forEach((p, idx) => {
             const vals = computedByPeriod[p];
             const val = vals[acc.id] || 0;
             const netRev = vals.receita_liquida || 0;
-
             let refVal = null;
             if (baseMode === 'previous') {
               refVal = idx > 0 ? (computedByPeriod[periods[idx - 1]][acc.id] || 0) : null;
@@ -660,23 +626,19 @@
                 refVal = others.reduce((s, op) => s + (computedByPeriod[op][acc.id] || 0), 0) / others.length;
               }
             }
-
             const varText = fmtVarPct(val, refVal);
             const varColor = varText.startsWith('+') ? 'text-emerald-700' : (varText.startsWith('-') ? 'text-rose-600' : 'text-slate-400');
             const negClass = val < 0 ? 'text-rose-600' : '';
-
             tbody += `<td class="px-3 py-2 text-right tabular-nums border-r border-slate-100 ${negClass}">${fmtNum(val)}</td>`;
             tbody += `<td class="px-2 py-2 text-right tabular-nums text-slate-500 text-xs border-r border-slate-100">${fmtAV(val, netRev)}</td>`;
             tbody += `<td class="px-2.5 py-2 text-right tabular-nums text-xs font-semibold border-r border-slate-100 ${varColor}">${varText}</td>`;
           });
-
           tbody += '</tr>';
         });
       } else {
         const activeP = ev.activePeriod || periods[0] || makePeriodKey(11, '2026');
         const vals = computeEntryValues(ev.entries[activeP]);
         const netRev = vals.receita_liquida || 0;
-
         titleEl.textContent = `DRE Detalhada - ${ev.name} (${formatPeriodLabel(activeP)})`;
         subEl.textContent = `Evento ${ev.type === 'recorrente' ? 'Recorrente' : 'Pontual'} • Análise Vertical (%) sobre a Receita Líquida`;
 
@@ -690,20 +652,11 @@
           const isSub = !!acc.subtotal;
           const isSum = acc.type === 'sum';
           const isHighlight = !!acc.highlight;
-
           let rowClass = 'border-b border-slate-100 hover:bg-blue-50/40';
           let stickyBg = 'bg-white';
-          if (isHighlight) {
-            rowClass = 'bg-blue-50 border-y-2 border-blue-200 font-bold text-slate-900';
-            stickyBg = 'bg-blue-50';
-          } else if (isSub) {
-            rowClass = 'bg-slate-100/90 font-semibold text-slate-900 border-y border-slate-200';
-            stickyBg = 'bg-slate-100';
-          } else if (isSum) {
-            rowClass = 'bg-slate-50/60 font-semibold text-slate-800';
-            stickyBg = 'bg-slate-50';
-          }
-
+          if (isHighlight) { rowClass = 'bg-blue-50 border-y-2 border-blue-200 font-bold text-slate-900'; stickyBg = 'bg-blue-50'; }
+          else if (isSub) { rowClass = 'bg-slate-100/90 font-semibold text-slate-900 border-y border-slate-200'; stickyBg = 'bg-slate-100'; }
+          else if (isSum) { rowClass = 'bg-slate-50/60 font-semibold text-slate-800'; stickyBg = 'bg-slate-50'; }
           const padClass = acc.indent ? 'pl-7 text-slate-600' : 'pl-3';
           const val = vals[acc.id] || 0;
           const negClass = val < 0 ? 'text-rose-600' : '';
@@ -715,7 +668,6 @@
           tbody += '</tr>';
         });
       }
-
       tbody += '</tbody>';
       table.innerHTML = thead + tbody;
     }
@@ -733,10 +685,8 @@
     function populateFilterOptions() {
       const fSel = document.getElementById('filterFeirinha');
       fSel.innerHTML = state.events.map(ev => `<option value="${ev.id}">${ev.name}</option>`).join('');
-
       const mSel = document.getElementById('filterMonth');
       mSel.innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
-
       const ySel = document.getElementById('filterYear');
       ySel.innerHTML = YEARS.map(y => `<option value="${y}">${y}</option>`).join('');
     }
@@ -747,14 +697,12 @@
       const mSel = document.getElementById('filterMonth');
       const ySel = document.getElementById('filterYear');
       if (!ev || !fSel) return;
-
       fSel.value = ev.id;
       const pKey = ev.activePeriod || Object.keys(ev.entries || {}).sort()[0] || '2026-12';
       const [y, mStr] = pKey.split('-');
       if (YEARS.includes(y)) ySel.value = y;
       const mIdx = (parseInt(mStr, 10) || 1) - 1;
       if (mIdx >= 0 && mIdx < 12) mSel.value = String(mIdx);
-
       if (!document.getElementById('launchPanel').classList.contains('hidden')) {
         renderEditorFields();
       }
@@ -774,24 +722,20 @@
       const y = document.getElementById('filterYear').value;
       const container = document.getElementById('editorFields');
       const ev = state.events.find(x => x.id === evId);
-
       if (!ev) {
         container.innerHTML = '<p class="text-xs text-slate-500">Crie um relatório para lançar ou editar valores.</p>';
         return;
       }
-
       const pKey = makePeriodKey(m, y);
       const entry = ev.entries?.[pKey] || createEmptyEntry();
       container.innerHTML = '';
-
       ACCOUNTS.filter(a => a.type === 'input').forEach(acc => {
         const val = Number(entry[acc.id]) || 0;
         const div = document.createElement('div');
         div.className = 'p-2.5 rounded-lg border border-slate-200 bg-slate-50/60';
         div.innerHTML = `
           <label class="block text-xs font-medium text-slate-700 mb-1">${acc.label}</label>
-          <input type="number" step="0.01" data-acc="${acc.id}" value="${val}"
-            class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded bg-white tabular-nums" />
+          <input type="number" step="0.01" data-acc="${acc.id}" value="${val}" class="w-full px-2.5 py-1.5 text-sm border border-slate-300 rounded bg-white tabular-nums" />
         `;
         container.appendChild(div);
       });
@@ -799,21 +743,17 @@
 
     function editAndSaveWithPassword() {
       if (!checkActionPassword()) return;
-
       const evId = document.getElementById('filterFeirinha').value;
       const m = document.getElementById('filterMonth').value;
       const y = document.getElementById('filterYear').value;
       const ev = state.events.find(x => x.id === evId);
       if (!ev) return;
-
       const pKey = makePeriodKey(m, y);
       if (!ev.entries[pKey]) ev.entries[pKey] = createEmptyEntry();
-
       document.querySelectorAll('#editorFields input[data-acc]').forEach(inp => {
         const accId = inp.getAttribute('data-acc');
         ev.entries[pKey][accId] = parseFloat(inp.value) || 0;
       });
-
       ev.activePeriod = pKey;
       selectedEventId = ev.id;
       saveState();
@@ -823,18 +763,15 @@
 
     function deletePeriodWithPassword() {
       if (!checkActionPassword()) return;
-
       const evId = document.getElementById('filterFeirinha').value;
       const m = document.getElementById('filterMonth').value;
       const y = document.getElementById('filterYear').value;
       const ev = state.events.find(x => x.id === evId);
       if (!ev) return;
-
       const pKey = makePeriodKey(m, y);
       if (ev.entries && ev.entries[pKey]) {
         delete ev.entries[pKey];
       }
-
       const remaining = Object.keys(ev.entries || {}).sort();
       if (remaining.length === 0) {
         state.events = state.events.filter(x => x.id !== ev.id);
@@ -842,7 +779,6 @@
       } else {
         ev.activePeriod = remaining[remaining.length - 1];
       }
-
       saveState();
       populateFilterOptions();
       renderAll();
@@ -853,6 +789,7 @@
     function exportToExcel() {
       const ev = getSelectedEvent();
       if (!ev) return;
+      renderTable();
       const table = document.getElementById('dreTable');
       const wb = XLSX.utils.table_to_book(table, { sheet: 'DRE' });
       XLSX.writeFile(wb, `DRE_${ev.name.replace(/\s+/g, '_')}.xlsx`);
@@ -861,16 +798,12 @@
     function exportToPDF() {
       const ev = getSelectedEvent();
       if (!ev) return;
+      renderTable();
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
       doc.setFontSize(13);
       doc.text(document.getElementById('tableTitle').textContent, 36, 32);
-      doc.autoTable({
-        html: '#dreTable',
-        startY: 46,
-        styles: { fontSize: 6.5, cellPadding: 2 },
-        headStyles: { fillColor: [30, 41, 59] }
-      });
+      doc.autoTable({ html: '#dreTable', startY: 46, styles: { fontSize: 6.5, cellPadding: 2 }, headStyles: { fillColor: [30, 41, 59] } });
       doc.save(`DRE_${ev.name.replace(/\s+/g, '_')}.pdf`);
     }
 
@@ -879,16 +812,13 @@
       const newY = document.getElementById('newEventYear');
       const addM = document.getElementById('addPeriodMonth');
       const addY = document.getElementById('addPeriodYear');
-
       const mOpts = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
       const yOpts = YEARS.map(y => `<option value="${y}">${y}</option>`).join('');
-
       newM.innerHTML = mOpts;
       addM.innerHTML = mOpts;
       newY.innerHTML = yOpts;
       addY.innerHTML = yOpts;
-
-      newM.value = '11'; // Dez
+      newM.value = '11';
       addM.value = '11';
       newY.value = '2026';
       addY.value = '2026';
@@ -905,6 +835,7 @@
     document.getElementById('binIdInput').value = cfg.binId || DEFAULT_BIN_ID;
     document.getElementById('apiKeyInput').value = cfg.apiKey || DEFAULT_API_KEY;
     renderAll();
+    switchTab('relatorios');
   </script>
 </body>
 </html>
