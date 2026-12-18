@@ -374,13 +374,13 @@
         }
       });
       const receita = Number(v.receita) || 0;
-      const impostos = Number(v.impostos_vendas) || 0;
+      const impostos = Math.abs(Number(v.impostos_vendas) || 0);
       v.receita_liquida = receita - impostos;
-      const cmv = Number(v.cmv) || 0;
+      const cmv = Math.abs(Number(v.cmv) || 0);
       v.lucro_bruto = v.receita_liquida - cmv;
-      const sga = Number(v.sga) || 0;
-      const despTrib = Number(v.despesas_tributarias) || 0;
-      const aluguel = Number(v.aluguel) || 0;
+      const sga = Math.abs(Number(v.sga) || 0);
+      const despTrib = Math.abs(Number(v.despesas_tributarias) || 0);
+      const aluguel = Math.abs(Number(v.aluguel) || 0);
       v.ebtida = v.lucro_bruto - sga - despTrib - aluguel;
       return v;
     }
@@ -475,8 +475,7 @@
             const vals = computedByPeriod[p];
             const val = vals[acc.id] || 0;
             const netRev = vals.receita_liquida || 0;
-            const negClass = val < 0 ? 'text-rose-600' : '';
-            tbody += `<td class="px-2.5 py-0.5 text-right tabular-nums border-r border-slate-100 ${negClass}">${fmtNum(val)}</td>`;
+            tbody += `<td class="px-2.5 py-0.5 text-right tabular-nums border-r border-slate-100">${fmtNum(val)}</td>`;
             tbody += `<td class="px-2.5 py-0.5 text-right tabular-nums text-slate-500 border-r border-slate-100">${fmtAV(val, netRev)}</td>`;
           });
           tbody += `<td class="w-full ${fillBg} py-0.5"></td>`;
@@ -508,11 +507,11 @@
           else if (isSum) { rowClass = 'bg-slate-50/60 font-semibold text-slate-800'; stickyBg = 'bg-slate-50'; fillBg = 'bg-slate-50/60'; }
           const padClass = acc.indent ? 'pl-5 text-slate-600' : 'pl-2.5';
           const val = vals[acc.id] || 0;
-          const negClass = val < 0 ? 'text-rose-600' : '';
+          const netRev = vals.receita_liquida || 0;
 
           tbody += `<tr class="${rowClass}">`;
           tbody += `<td class="sticky-col ${stickyBg} ${padClass} pr-2.5 py-0.5 border-r border-slate-200 text-left">${acc.label}</td>`;
-          tbody += `<td class="px-3 py-0.5 text-right tabular-nums border-r border-slate-100 ${negClass}">${fmtNum(val)}</td>`;
+          tbody += `<td class="px-3 py-0.5 text-right tabular-nums border-r border-slate-100">${fmtNum(val)}</td>`;
           tbody += `<td class="px-2.5 py-0.5 text-right tabular-nums text-slate-500 border-r border-slate-100">${fmtAV(val, netRev)}</td>`;
           tbody += `<td class="w-full ${fillBg} py-0.5"></td>`;
           tbody += '</tr>';
@@ -656,7 +655,7 @@
           <div class="bg-white border border-slate-200/90 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-sm hover:border-slate-300 transition">
             <div class="min-w-0">
               <div class="text-xs font-bold text-slate-800 truncate">${r.evName} (${formatPeriodNumeric(r.pKey)})</div>
-              <div class="text-[11px] text-slate-500 truncate">${subText}: <strong class="tabular-nums ${r.val < 0 ? 'text-rose-600' : 'text-slate-800'}">${fmtNum(r.val)}</strong></div>
+              <div class="text-[11px] text-slate-500 truncate">${subText}: <strong class="tabular-nums text-slate-800">${fmtNum(r.val)}</strong></div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" title="Editar lançamento" onclick="editRegisteredLaunch('${r.evId}','${r.pKey}','${r.accId}')" class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition">
