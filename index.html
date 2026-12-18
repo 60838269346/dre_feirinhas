@@ -11,32 +11,19 @@
   <style>
     body { background-color: #f4f6f9; color: #1e293b; font-family: Inter, system-ui, -apple-system, sans-serif; }
     .table-wrap { overflow-x: auto; max-width: 100%; }
-    #dreTable {
-      width: max-content;
-      border-collapse: collapse;
-      table-layout: auto;
-      font-size: 11px;
-    }
-    #dreTable th,
-    #dreTable td {
-      white-space: nowrap;
-      line-height: 1.15;
-      padding: 2px 6px;
-      border: 1px solid #cbd5e1;
-      vertical-align: middle;
-    }
-    #dreTable .sticky-col {
+    #dreTable { width: max-content; border-collapse: collapse; table-layout: auto; }
+    th, td { white-space: nowrap; line-height: 1.12; padding-top: 2px !important; padding-bottom: 2px !important; }
+    .sticky-col {
       position: sticky;
       left: 0;
       z-index: 10;
-      padding-right: 10px;
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .dre-head { background: #1e293b; color: #ffffff; font-weight: 700; }
-    .dre-group { background: #cbd5e1; color: #0f172a; font-weight: 700; }
-    .dre-subtotal { background: #94a3b8; color: #0f172a; font-weight: 700; }
-    .dre-sum { background: #e2e8f0; color: #0f172a; font-weight: 600; }
-    .dre-leaf { background: #ffffff; color: #475569; font-weight: 400; }
-    .dre-highlight { background: #bfdbfe; color: #0f172a; font-weight: 700; }
+    .col-val { min-width: 88px; }
+    .col-av { min-width: 64px; }
+    .col-var { min-width: 68px; }
   </style>
 </head>
 <body class="min-h-screen p-2 md:p-3">
@@ -216,7 +203,7 @@
       </div>
     </div>
 
-    <!-- Aba 2: Tabela Principal da DRE -->
+    <!-- Aba 2: Tabela Principal da DRE (Compacta) -->
     <div id="sectionDre" class="hidden bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
       <div class="px-3 py-2 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
         <div>
@@ -224,8 +211,8 @@
           <p id="tableSubtitle" class="text-[11px] text-slate-500"></p>
         </div>
       </div>
-      <div class="table-wrap p-2">
-        <table id="dreTable"></table>
+      <div class="table-wrap">
+        <table id="dreTable" class="text-[11px] border-collapse"></table>
       </div>
     </div>
   </div>
@@ -237,7 +224,7 @@
     const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
     const YEARS = ['2027', '2026', '2025', '2024', '2023'];
     const ACCOUNTS = [
-      { id: 'receita', label: '(=) RECEITA', type: 'input', sign: 1, group: true },
+      { id: 'receita', label: '(=) RECEITA', type: 'input', sign: 1 },
       { id: 'impostos_vendas', label: '(=) IMPOSTOS S/VENDAS', type: 'sum', sign: -1, children: ['pis', 'icms', 'cofins'] },
       { id: 'pis', label: '(-) PIS', type: 'input', sign: -1, indent: true },
       { id: 'icms', label: '(-) ICMS', type: 'input', sign: -1, indent: true },
@@ -485,14 +472,6 @@
       return absFormatted;
     }
 
-    function getAccountRowClass(acc) {
-      if (acc.highlight) return 'dre-highlight';
-      if (acc.group) return 'dre-group';
-      if (acc.subtotal) return 'dre-subtotal';
-      if (acc.type === 'sum') return 'dre-sum';
-      return 'dre-leaf';
-    }
-
     function renderEventButtons() {
       const wrap = document.getElementById('eventButtons');
       wrap.innerHTML = '';
@@ -597,20 +576,28 @@
         const computedByPeriod = {};
         periods.forEach(p => { computedByPeriod[p] = computeEntryValues(ev.entries[p]); });
 
-        thead = '<thead><tr>';
-        thead += '<th class="sticky-col dre-head text-left">DRE</th>';
+        thead = '<thead><tr class="bg-slate-800 text-white">';
+        thead += '<th class="sticky-col bg-slate-800 text-left px-2 border-r border-slate-700">Estrutura da DRE</th>';
         periods.forEach((p, idx) => {
-          thead += `<th class="dre-head text-right">${formatPeriodLabel(p)}</th>`;
-          thead += `<th class="dre-head text-right">A.V.</th>`;
-          thead += `<th class="dre-head text-right">${idx === 0 && baseMode === 'previous' ? 'Base' : 'Var. %'}</th>`;
+          thead += `<th class="col-val px-2 text-right border-r border-slate-700">${formatPeriodLabel(p)}</th>`;
+          thead += `<th class="col-av px-1.5 text-right text-slate-300 border-r border-slate-700">A.V.</th>`;
+          thead += `<th class="col-var px-1.5 text-right text-amber-300 border-r border-slate-700">${idx === 0 && baseMode === 'previous' ? 'Base' : 'Var. %'}</th>`;
         });
         thead += '</tr></thead>';
 
         ACCOUNTS.forEach(acc => {
-          const rowCls = getAccountRowClass(acc);
-          const indentStyle = acc.indent ? 'padding-left:18px;' : '';
-          tbody += `<tr class="${rowCls}">`;
-          tbody += `<td class="sticky-col ${rowCls} text-left" style="${indentStyle}">${acc.label}</td>`;
+          const isSub = !!acc.subtotal;
+          const isSum = acc.type === 'sum';
+          const isHighlight = !!acc.highlight;
+          let rowClass = 'border-b border-slate-100 hover:bg-blue-50/40';
+          let stickyBg = 'bg-white';
+          if (isHighlight) { rowClass = 'bg-blue-50 border-y border-blue-200 font-bold text-slate-900'; stickyBg = 'bg-blue-50'; }
+          else if (isSub) { rowClass = 'bg-slate-100/90 font-semibold text-slate-900 border-y border-slate-200'; stickyBg = 'bg-slate-100'; }
+          else if (isSum) { rowClass = 'bg-slate-50/60 font-semibold text-slate-800'; stickyBg = 'bg-slate-50'; }
+          const padClass = acc.indent ? 'pl-4 text-slate-600' : 'pl-2';
+
+          tbody += `<tr class="${rowClass}">`;
+          tbody += `<td class="sticky-col ${stickyBg} ${padClass} pr-2 border-r border-slate-200 text-left" title="${acc.label}">${acc.label}</td>`;
           periods.forEach((p, idx) => {
             const vals = computedByPeriod[p];
             const val = vals[acc.id] || 0;
@@ -625,11 +612,11 @@
               }
             }
             const varText = fmtVarPct(val, refVal);
-            const varColor = varText.startsWith('+') ? 'color:#15803d;' : (varText.startsWith('(') ? 'color:#dc2626;' : '');
-            const valColor = val < 0 ? 'color:#dc2626;' : '';
-            tbody += `<td class="text-right tabular-nums" style="${valColor}">${fmtNum(val)}</td>`;
-            tbody += `<td class="text-right tabular-nums" style="${val < 0 ? 'color:#dc2626;' : ''}">${fmtAV(val, netRev)}</td>`;
-            tbody += `<td class="text-right tabular-nums font-semibold" style="${varColor}">${varText}</td>`;
+            const varColor = varText.startsWith('+') ? 'text-emerald-700' : (varText.startsWith('(') ? 'text-rose-600' : 'text-slate-400');
+            const negClass = val < 0 ? 'text-rose-600' : '';
+            tbody += `<td class="col-val px-2 text-right tabular-nums border-r border-slate-100 ${negClass}">${fmtNum(val)}</td>`;
+            tbody += `<td class="col-av px-1.5 text-right tabular-nums text-slate-500 border-r border-slate-100">${fmtAV(val, netRev)}</td>`;
+            tbody += `<td class="col-var px-1.5 text-right tabular-nums font-semibold border-r border-slate-100 ${varColor}">${varText}</td>`;
           });
           tbody += '</tr>';
         });
@@ -640,22 +627,29 @@
         titleEl.textContent = `DRE Detalhada - ${ev.name} (${formatPeriodLabel(activeP)})`;
         subEl.textContent = `Evento ${ev.type === 'recorrente' ? 'Recorrente' : 'Pontual'} • A.V. sobre Receita Líquida`;
 
-        thead = '<thead><tr>';
-        thead += '<th class="sticky-col dre-head text-left">DRE</th>';
-        thead += `<th class="dre-head text-right">${formatPeriodLabel(activeP)}</th>`;
-        thead += '<th class="dre-head text-right">A.V.</th>';
+        thead = '<thead><tr class="bg-slate-800 text-white">';
+        thead += '<th class="sticky-col bg-slate-800 text-left px-2 border-r border-slate-700">Estrutura da DRE</th>';
+        thead += `<th class="col-val px-2 text-right border-r border-slate-700">${formatPeriodLabel(activeP)}</th>`;
+        thead += '<th class="col-av px-1.5 text-right text-slate-300">A.V.</th>';
         thead += '</tr></thead>';
 
         ACCOUNTS.forEach(acc => {
-          const rowCls = getAccountRowClass(acc);
-          const indentStyle = acc.indent ? 'padding-left:18px;' : '';
+          const isSub = !!acc.subtotal;
+          const isSum = acc.type === 'sum';
+          const isHighlight = !!acc.highlight;
+          let rowClass = 'border-b border-slate-100 hover:bg-blue-50/40';
+          let stickyBg = 'bg-white';
+          if (isHighlight) { rowClass = 'bg-blue-50 border-y border-blue-200 font-bold text-slate-900'; stickyBg = 'bg-blue-50'; }
+          else if (isSub) { rowClass = 'bg-slate-100/90 font-semibold text-slate-900 border-y border-slate-200'; stickyBg = 'bg-slate-100'; }
+          else if (isSum) { rowClass = 'bg-slate-50/60 font-semibold text-slate-800'; stickyBg = 'bg-slate-50'; }
+          const padClass = acc.indent ? 'pl-4 text-slate-600' : 'pl-2';
           const val = vals[acc.id] || 0;
-          const valColor = val < 0 ? 'color:#dc2626;' : '';
+          const negClass = val < 0 ? 'text-rose-600' : '';
 
-          tbody += `<tr class="${rowCls}">`;
-          tbody += `<td class="sticky-col ${rowCls} text-left" style="${indentStyle}">${acc.label}</td>`;
-          tbody += `<td class="text-right tabular-nums" style="${valColor}">${fmtNum(val)}</td>`;
-          tbody += `<td class="text-right tabular-nums" style="${val < 0 ? 'color:#dc2626;' : ''}">${fmtAV(val, netRev)}</td>`;
+          tbody += `<tr class="${rowClass}">`;
+          tbody += `<td class="sticky-col ${stickyBg} ${padClass} pr-2 border-r border-slate-200 text-left" title="${acc.label}">${acc.label}</td>`;
+          tbody += `<td class="col-val px-2 text-right tabular-nums border-r border-slate-100 ${negClass}">${fmtNum(val)}</td>`;
+          tbody += `<td class="col-av px-1.5 text-right tabular-nums text-slate-500">${fmtAV(val, netRev)}</td>`;
           tbody += '</tr>';
         });
       }
