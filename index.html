@@ -386,7 +386,9 @@
     }
 
     function fmtNum(n) {
-      return (Number(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const num = Number(n) || 0;
+      const absFmt = Math.abs(num).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return num < 0 ? `(${absFmt})` : absFmt;
     }
 
     function fmtAV(val, netRev) {
