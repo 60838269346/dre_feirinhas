@@ -23,9 +23,6 @@
         <h1 class="text-xl md:text-2xl font-bold text-slate-900">DRE de Feirinhas</h1>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <span id="cloudStatus" class="text-xs px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 font-medium">
-          LocalStorage ativo
-        </span>
         <button onclick="exportToExcel()" class="px-3.5 py-2 text-sm font-medium rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
           Baixar Excel
         </button>
@@ -195,15 +192,21 @@
         </div>
       </div>
 
-      <!-- Resumo de Linhas Preenchidas no Período -->
-      <div class="pt-4 border-t border-slate-200/80 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Linhas lançadas no período</span>
-          <button type="button" onclick="openDreFromPanel()" class="text-xs font-semibold text-blue-700 hover:underline">
-            Ver na aba DRE Detalhada →
-          </button>
+      <!-- Lançamentos Registrados (Estilo da imagem) -->
+      <div class="pt-5 border-t border-slate-200/80 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Lançamentos Registrados</span>
+            <button type="button" onclick="openDreFromPanel()" class="text-xs font-semibold text-blue-700 hover:underline">
+              Ver DRE →
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="regFilterYear" onchange="renderRegisteredLaunches()" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg"></select>
+            <select id="regFilterMonth" onchange="renderRegisteredLaunches()" class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg"></select>
+          </div>
         </div>
-        <div id="launchSummaryList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+        <div id="registeredLaunchesList" class="space-y-2 max-h-[300px] overflow-y-auto pr-1"></div>
       </div>
 
       <!-- Configuração JSONBin (Recolhida) -->
@@ -356,6 +359,12 @@
       return `${MONTHS[idx] || mStr}/${y}`;
     }
 
+    function formatPeriodNumeric(periodKey) {
+      if (!periodKey || !periodKey.includes('-')) return periodKey || '-';
+      const [y, mStr] = periodKey.split('-');
+      return `${mStr}/${y}`;
+    }
+
     function createEmptyEntry() {
       const obj = { _notes: {} };
       ACCOUNTS.forEach(acc => {
@@ -451,11 +460,6 @@
       const binId = (document.getElementById('binIdInput').value || DEFAULT_BIN_ID).trim();
       const apiKey = (document.getElementById('apiKeyInput').value || DEFAULT_API_KEY).trim();
       localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ binId, apiKey }));
-      updateCloudStatus('Configuração salva localmente');
-    }
-
-    function updateCloudStatus(msg) {
-      document.getElementById('cloudStatus').textContent = msg;
     }
 
     async function pushToJSONBin() {
@@ -464,7 +468,6 @@
         alert('Preencha o BIN ID e a X-Master-Key antes de enviar para a nuvem.');
         return;
       }
-      updateCloudStatus('Enviando para JSONBin...');
       try {
         const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}`, {
           method: 'PUT',
@@ -472,9 +475,8 @@
           body: JSON.stringify(state)
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        updateCloudStatus('Sincronizado no JSONBin ✓');
+        alert('Sincronizado no JSONBin.');
       } catch (err) {
-        updateCloudStatus('Erro ao enviar p/ JSONBin');
         alert('Falha ao enviar para JSONBin: ' + err.message);
       }
     }
@@ -485,7 +487,6 @@
         alert('Preencha o BIN ID e a X-Master-Key antes de baixar da nuvem.');
         return;
       }
-      updateCloudStatus('Baixando do JSONBin...');
       try {
         const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
           headers: { 'X-Master-Key': apiKey }
@@ -498,12 +499,11 @@
           selectedEventId = state.events[0]?.id || null;
           renderAll();
           syncPanelFiltersToSelected();
-          updateCloudStatus('Dados carregados do JSONBin ✓');
+          alert('Dados carregados do JSONBin.');
         } else {
           throw new Error('Formato de dados inválido no Bin');
         }
       } catch (err) {
-        updateCloudStatus('Erro ao baixar do JSONBin');
         alert('Falha ao baixar do JSONBin: ' + err.message);
       }
     }
@@ -765,6 +765,13 @@
       mSel.innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join('');
       const ySel = document.getElementById('filterYear');
       ySel.innerHTML = YEARS.map(y => `<option value="${y}">${y}</option>`).join('');
+
+      const regY = document.getElementById('regFilterYear');
+      const regM = document.getElementById('regFilterMonth');
+      if (regY && regM) {
+        regY.innerHTML = YEARS.map(y => `<option value="${y}">${y}</option>`).join('');
+        regM.innerHTML = `<option value="all">Todos os Meses</option>` + MONTHS.map((m, i) => `<option value="${String(i + 1).padStart(2, '0')}">${m}</option>`).join('');
+      }
     }
 
     function syncPanelFiltersToSelected() {
@@ -779,9 +786,13 @@
       if (YEARS.includes(y)) ySel.value = y;
       const mIdx = (parseInt(mStr, 10) || 1) - 1;
       if (mIdx >= 0 && mIdx < 12) mSel.value = String(mIdx);
+
+      const regY = document.getElementById('regFilterYear');
+      if (regY && YEARS.includes(y)) regY.value = y;
+
       if (isPanelOpen) {
         syncLaunchValueFromAccount();
-        renderLaunchSummary();
+        renderRegisteredLaunches();
       }
     }
 
@@ -791,7 +802,7 @@
       renderEventButtons();
       renderEventControlsBar();
       syncLaunchValueFromAccount();
-      renderLaunchSummary();
+      renderRegisteredLaunches();
     }
 
     function syncLaunchValueFromAccount() {
@@ -810,37 +821,92 @@
       notesInp.value = entry?._notes?.[accId] || '';
     }
 
-    function renderLaunchSummary() {
+    function renderRegisteredLaunches() {
       const evId = document.getElementById('filterFeirinha').value;
-      const m = document.getElementById('filterMonth').value;
-      const y = document.getElementById('filterYear').value;
-      const list = document.getElementById('launchSummaryList');
+      const list = document.getElementById('registeredLaunchesList');
       const ev = state.events.find(x => x.id === evId);
       if (!ev) {
-        list.innerHTML = '<span class="text-slate-400">Nenhum relatório selecionado.</span>';
+        list.innerHTML = '<div class="text-xs text-slate-400 py-2">Nenhum relatório selecionado.</div>';
         return;
       }
-      const pKey = makePeriodKey(m, y);
-      const entry = ev.entries?.[pKey] || {};
-      const filled = ACCOUNTS.filter(a => a.type === 'input' && (Number(entry[a.id]) || 0) !== 0);
-      if (!filled.length) {
-        list.innerHTML = `<span class="text-slate-400">Nenhum valor lançado em ${formatPeriodLabel(pKey)}.</span>`;
+
+      const selYear = document.getElementById('regFilterYear')?.value || '';
+      const selMonth = document.getElementById('regFilterMonth')?.value || 'all';
+
+      const periods = Object.keys(ev.entries || {}).sort().reverse();
+      const rows = [];
+
+      periods.forEach(pKey => {
+        const [y, mStr] = pKey.split('-');
+        if (selYear && y !== selYear) return;
+        if (selMonth !== 'all' && mStr !== selMonth) return;
+
+        const entry = ev.entries[pKey] || {};
+        ACCOUNTS.filter(a => a.type === 'input').forEach(acc => {
+          const val = Number(entry[acc.id]) || 0;
+          const note = entry._notes?.[acc.id] || '';
+          if (val !== 0 || note) {
+            rows.push({
+              evId: ev.id,
+              evName: ev.name,
+              pKey,
+              accId: acc.id,
+              accLabel: acc.label,
+              val,
+              note
+            });
+          }
+        });
+      });
+
+      if (!rows.length) {
+        const labelMes = selMonth === 'all' ? '' : `${MONTHS[(parseInt(selMonth, 10) || 1) - 1]}/`;
+        list.innerHTML = `<div class="text-xs text-slate-400 bg-white border border-slate-200 rounded-xl px-4 py-3">Nenhum lançamento encontrado para ${labelMes}${selYear || ''}.</div>`;
         return;
       }
-      list.innerHTML = filled.map(a => {
-        const val = Number(entry[a.id]) || 0;
-        const note = entry._notes?.[a.id] ? ` • ${entry._notes[a.id]}` : '';
+
+      list.innerHTML = rows.map(r => {
+        const subText = r.note ? `${r.accLabel} • ${r.note}` : `${r.accLabel} - Lançamento DRE`;
         return `
-          <button type="button" onclick="selectAccountForEdit('${a.id}')" class="text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-emerald-500 transition flex items-center justify-between gap-2">
-            <span class="truncate text-slate-700 font-medium">${a.label}<span class="text-slate-400 font-normal">${note}</span></span>
-            <span class="tabular-nums font-semibold ${val < 0 ? 'text-rose-600' : 'text-slate-900'}">${fmtNum(val)}</span>
-          </button>
+          <div class="bg-white border border-slate-200/90 rounded-xl px-4 py-3 flex items-center justify-between gap-3 shadow-2xs">
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-800 truncate">${r.evName} (${formatPeriodNumeric(r.pKey)})</div>
+              <div class="text-xs text-slate-500 truncate">${subText}: <strong class="tabular-nums ${r.val < 0 ? 'text-rose-600' : 'text-slate-800'}">${fmtNum(r.val)}</strong></div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" title="Editar lançamento" onclick="editRegisteredLaunch('${r.evId}','${r.pKey}','${r.accId}')" class="p-2 rounded-lg text-blue-600 hover:bg-blue-50 transition">
+                ✎
+              </button>
+              <button type="button" title="Excluir lançamento (Senha 0)" onclick="deleteRegisteredLaunch('${r.evId}','${r.pKey}','${r.accId}')" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50 transition">
+                🗑
+              </button>
+            </div>
+          </div>
         `;
       }).join('');
     }
 
-    function selectAccountForEdit(accId) {
+    function editRegisteredLaunch(evId, pKey, accId) {
+      selectedEventId = evId;
+      document.getElementById('filterFeirinha').value = evId;
+      const [y, mStr] = pKey.split('-');
+      document.getElementById('filterYear').value = y;
+      document.getElementById('filterMonth').value = String((parseInt(mStr, 10) || 1) - 1);
       document.getElementById('launchAccountSelect').value = accId;
+      syncLaunchValueFromAccount();
+      document.getElementById('launchValueInput').focus();
+    }
+
+    function deleteRegisteredLaunch(evId, pKey, accId) {
+      if (!checkActionPassword()) return;
+      const ev = state.events.find(x => x.id === evId);
+      if (!ev || !ev.entries?.[pKey]) return;
+      ev.entries[pKey][accId] = 0;
+      if (ev.entries[pKey]._notes) delete ev.entries[pKey]._notes[accId];
+      saveState();
+      renderEventButtons();
+      renderEventControlsBar();
+      renderRegisteredLaunches();
       syncLaunchValueFromAccount();
     }
 
@@ -873,7 +939,7 @@
       saveState();
       renderEventButtons();
       renderEventControlsBar();
-      renderLaunchSummary();
+      renderRegisteredLaunches();
     }
 
     function deletePeriodWithPassword() {
@@ -915,7 +981,7 @@
       renderEventButtons();
       renderEventControlsBar();
       syncPanelFiltersToSelected();
-      renderLaunchSummary();
+      renderRegisteredLaunches();
     }
 
     function exportToExcel() {
