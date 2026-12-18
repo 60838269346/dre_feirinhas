@@ -21,7 +21,6 @@
     <div class="bg-white border border-slate-200 rounded-xl p-4 md:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div>
         <h1 class="text-xl md:text-2xl font-bold text-slate-900">DRE de Feirinhas</h1>
-        <p class="text-sm text-slate-500">Eventos pontuais e recorrentes por Mês/Ano, Análise Vertical (base Receita Líquida) e sincronização JSONBin</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <span id="cloudStatus" class="text-xs px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 font-medium">
@@ -421,7 +420,6 @@
       nameInp.value = '';
       renderAll();
       syncPanelFiltersToSelected();
-      updateCloudStatus('Relatório criado localmente');
     }
 
     function addPeriodToSelectedEvent() {
@@ -438,7 +436,6 @@
       saveState();
       renderAll();
       syncPanelFiltersToSelected();
-      updateCloudStatus('Período adicionado localmente');
     }
 
     function loadCloudConfig() {
@@ -877,7 +874,6 @@
       renderEventButtons();
       renderEventControlsBar();
       renderLaunchSummary();
-      updateCloudStatus(`Lançamento salvo em ${formatPeriodLabel(pKey)} ✓`);
     }
 
     function deletePeriodWithPassword() {
@@ -903,7 +899,6 @@
       renderEventButtons();
       renderEventControlsBar();
       syncPanelFiltersToSelected();
-      updateCloudStatus(`Período ${formatPeriodLabel(pKey)} excluído (senha "0" validada)`);
     }
 
     function deleteEventWithPassword() {
@@ -921,7 +916,6 @@
       renderEventControlsBar();
       syncPanelFiltersToSelected();
       renderLaunchSummary();
-      updateCloudStatus(`Relatório "${ev.name}" deletado (senha "0" validada)`);
     }
 
     function exportToExcel() {
