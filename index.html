@@ -10,8 +10,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
   <style>
     body { background-color: #f4f6f9; color: #1e293b; font-family: Inter, system-ui, -apple-system, sans-serif; }
-    .table-wrap { overflow-x: auto; max-width: 100%; }
-    #dreTable { width: max-content; border-collapse: collapse; table-layout: auto; }
+    .table-wrap { overflow-x: auto; max-width: 100%; background: #ffffff; }
+    #dreTable { width: 100%; min-width: max-content; border-collapse: collapse; table-layout: auto; }
     th, td { white-space: nowrap; line-height: 1.15; }
     .sticky-col { position: sticky; left: 0; z-index: 10; }
   </style>
@@ -167,7 +167,7 @@
         </div>
       </div>
       <div class="table-wrap">
-        <table id="dreTable" class="w-fit text-[11px] md:text-xs border-collapse"></table>
+        <table id="dreTable" class="w-full text-[11px] md:text-xs border-collapse"></table>
       </div>
     </div>
   </div>
@@ -395,17 +395,6 @@
       return pct.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
     }
 
-    function fmtVarPct(curr, base) {
-      if (base === null || base === undefined) return '—';
-      if (Math.abs(base) < 0.0001) {
-        if (Math.abs(curr) < 0.0001) return '0,00%';
-        return curr > 0 ? '+100,00%' : '-100,00%';
-      }
-      const pct = ((curr - base) / Math.abs(base)) * 100;
-      const sign = pct > 0 ? '+' : '';
-      return sign + pct.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
-    }
-
     function renderEventButtons() {
       const wrap = document.getElementById('eventButtons');
       wrap.innerHTML = '';
@@ -448,60 +437,47 @@
         return;
       }
       const periods = Object.keys(ev.entries || {}).sort();
-      const baseMode = document.getElementById('compareBaseSelect')?.value || 'previous';
       let thead = '';
       let tbody = '<tbody>';
 
       if (ev.type === 'recorrente' && viewMode === 'COMPARE') {
         titleEl.textContent = `DRE Comparativa - ${ev.name}`;
-        subEl.textContent = baseMode === 'previous'
-          ? 'Meses lado a lado: Valor, A.V. (base Receita Líquida) e Var. % vs. Período Anterior'
-          : 'Meses lado a lado: Valor, A.V. (base Receita Líquida) e Var. % vs. Média';
+        subEl.textContent = 'Meses lado a lado: Valor e A.V. (base Receita Líquida)';
         const computedByPeriod = {};
         periods.forEach(p => { computedByPeriod[p] = computeEntryValues(ev.entries[p]); });
 
         thead = '<thead><tr class="bg-slate-800 text-white">';
         thead += '<th class="sticky-col bg-slate-800 text-left px-2.5 py-1 border-r border-slate-700">Estrutura da DRE</th>';
-        periods.forEach((p, idx) => {
+        periods.forEach((p) => {
           thead += `<th class="px-2.5 py-1 text-right border-r border-slate-700">${formatPeriodLabel(p)}</th>`;
           thead += `<th class="px-2.5 py-1 text-right text-slate-300 border-r border-slate-700">A.V.</th>`;
-          thead += `<th class="px-2.5 py-1 text-right text-amber-300 border-r border-slate-700">${idx === 0 && baseMode === 'previous' ? 'Base' : 'Var. %'}</th>`;
         });
+        thead += '<th class="w-full bg-slate-800 py-1"></th>';
         thead += '</tr></thead>';
 
         ACCOUNTS.forEach(acc => {
           const isSub = !!acc.subtotal;
           const isSum = acc.type === 'sum';
           const isHighlight = !!acc.highlight;
-          let rowClass = 'border-b border-slate-100 hover:bg-blue-50/40';
+          let rowClass = 'border-b border-slate-100 hover:bg-blue-50/40 bg-white';
           let stickyBg = 'bg-white';
-          if (isHighlight) { rowClass = 'bg-blue-50 border-y-2 border-blue-200 font-bold text-slate-900'; stickyBg = 'bg-blue-50'; }
-          else if (isSub) { rowClass = 'bg-slate-100/90 font-semibold text-slate-900 border-y border-slate-200'; stickyBg = 'bg-slate-100'; }
-          else if (isSum) { rowClass = 'bg-slate-50/60 font-semibold text-slate-800'; stickyBg = 'bg-slate-50'; }
+          let fillBg = 'bg-white';
+          if (isHighlight) { rowClass = 'bg-blue-50 border-y-2 border-blue-200 font-bold text-slate-900'; stickyBg = 'bg-blue-50'; fillBg = 'bg-blue-50'; }
+          else if (isSub) { rowClass = 'bg-slate-100/90 font-semibold text-slate-900 border-y border-slate-200'; stickyBg = 'bg-slate-100'; fillBg = 'bg-slate-100/90'; }
+          else if (isSum) { rowClass = 'bg-slate-50/60 font-semibold text-slate-800'; stickyBg = 'bg-slate-50'; fillBg = 'bg-slate-50/60'; }
           const padClass = acc.indent ? 'pl-5 text-slate-600' : 'pl-2.5';
 
           tbody += `<tr class="${rowClass}">`;
           tbody += `<td class="sticky-col ${stickyBg} ${padClass} pr-2.5 py-0.5 border-r border-slate-200 text-left">${acc.label}</td>`;
-          periods.forEach((p, idx) => {
+          periods.forEach((p) => {
             const vals = computedByPeriod[p];
             const val = vals[acc.id] || 0;
             const netRev = vals.receita_liquida || 0;
-            let refVal = null;
-            if (baseMode === 'previous') {
-              refVal = idx > 0 ? (computedByPeriod[periods[idx - 1]][acc.id] || 0) : null;
-            } else {
-              const others = periods.filter((_, i) => i !== idx);
-              if (others.length > 0) {
-                refVal = others.reduce((s, op) => s + (computedByPeriod[op][acc.id] || 0), 0) / others.length;
-              }
-            }
-            const varText = fmtVarPct(val, refVal);
-            const varColor = varText.startsWith('+') ? 'text-emerald-700' : (varText.startsWith('-') ? 'text-rose-600' : 'text-slate-400');
             const negClass = val < 0 ? 'text-rose-600' : '';
             tbody += `<td class="px-2.5 py-0.5 text-right tabular-nums border-r border-slate-100 ${negClass}">${fmtNum(val)}</td>`;
             tbody += `<td class="px-2.5 py-0.5 text-right tabular-nums text-slate-500 border-r border-slate-100">${fmtAV(val, netRev)}</td>`;
-            tbody += `<td class="px-2.5 py-0.5 text-right tabular-nums font-semibold border-r border-slate-100 ${varColor}">${varText}</td>`;
           });
+          tbody += `<td class="w-full ${fillBg} py-0.5"></td>`;
           tbody += '</tr>';
         });
       } else {
@@ -514,18 +490,20 @@
         thead = '<thead><tr class="bg-slate-800 text-white">';
         thead += '<th class="sticky-col bg-slate-800 text-left px-2.5 py-1 border-r border-slate-700">Estrutura da DRE</th>';
         thead += `<th class="px-3 py-1 text-right border-r border-slate-700">${formatPeriodLabel(activeP)}</th>`;
-        thead += '<th class="px-2.5 py-1 text-right text-slate-300">A.V.</th>';
+        thead += '<th class="px-2.5 py-1 text-right text-slate-300 border-r border-slate-700">A.V.</th>';
+        thead += '<th class="w-full bg-slate-800 py-1"></th>';
         thead += '</tr></thead>';
 
         ACCOUNTS.forEach(acc => {
           const isSub = !!acc.subtotal;
           const isSum = acc.type === 'sum';
           const isHighlight = !!acc.highlight;
-          let rowClass = 'border-b border-slate-100 hover:bg-blue-50/40';
+          let rowClass = 'border-b border-slate-100 hover:bg-blue-50/40 bg-white';
           let stickyBg = 'bg-white';
-          if (isHighlight) { rowClass = 'bg-blue-50 border-y-2 border-blue-200 font-bold text-slate-900'; stickyBg = 'bg-blue-50'; }
-          else if (isSub) { rowClass = 'bg-slate-100/90 font-semibold text-slate-900 border-y border-slate-200'; stickyBg = 'bg-slate-100'; }
-          else if (isSum) { rowClass = 'bg-slate-50/60 font-semibold text-slate-800'; stickyBg = 'bg-slate-50'; }
+          let fillBg = 'bg-white';
+          if (isHighlight) { rowClass = 'bg-blue-50 border-y-2 border-blue-200 font-bold text-slate-900'; stickyBg = 'bg-blue-50'; fillBg = 'bg-blue-50'; }
+          else if (isSub) { rowClass = 'bg-slate-100/90 font-semibold text-slate-900 border-y border-slate-200'; stickyBg = 'bg-slate-100'; fillBg = 'bg-slate-100/90'; }
+          else if (isSum) { rowClass = 'bg-slate-50/60 font-semibold text-slate-800'; stickyBg = 'bg-slate-50'; fillBg = 'bg-slate-50/60'; }
           const padClass = acc.indent ? 'pl-5 text-slate-600' : 'pl-2.5';
           const val = vals[acc.id] || 0;
           const negClass = val < 0 ? 'text-rose-600' : '';
@@ -533,7 +511,8 @@
           tbody += `<tr class="${rowClass}">`;
           tbody += `<td class="sticky-col ${stickyBg} ${padClass} pr-2.5 py-0.5 border-r border-slate-200 text-left">${acc.label}</td>`;
           tbody += `<td class="px-3 py-0.5 text-right tabular-nums border-r border-slate-100 ${negClass}">${fmtNum(val)}</td>`;
-          tbody += `<td class="px-2.5 py-0.5 text-right tabular-nums text-slate-500">${fmtAV(val, netRev)}</td>`;
+          tbody += `<td class="px-2.5 py-0.5 text-right tabular-nums text-slate-500 border-r border-slate-100">${fmtAV(val, netRev)}</td>`;
+          tbody += `<td class="w-full ${fillBg} py-0.5"></td>`;
           tbody += '</tr>';
         });
       }
