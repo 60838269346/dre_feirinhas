@@ -186,6 +186,14 @@
     const ACTION_PASSWORD = '0';
     const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
     const YEARS = ['2027', '2026', '2025', '2024', '2023'];
+    const SGA_CHILDREN = [
+      'gastos_pessoal_sga',
+      'despesas_comerciais',
+      'despesas_distribuicao',
+      'despesas_administrativas',
+      'despesas_tributarias',
+      'aluguel'
+    ];
     const ACCOUNTS = [
       { id: 'receita', label: '(=) RECEITA', type: 'input', sign: 1 },
       { id: 'impostos_vendas', label: '(=) IMPOSTOS S/VENDAS', type: 'sum', sign: -1, children: ['pis', 'icms', 'cofins'] },
@@ -197,7 +205,7 @@
       { id: 'cmv_mercadorias', label: '(-) Custo de Mercadoria Revendidas', type: 'input', sign: -1, indent: true },
       { id: 'perdas_avarias', label: '(-) Perdas e Avarias', type: 'input', sign: -1, indent: true },
       { id: 'lucro_bruto', label: '(=) LUCRO BRUTO', type: 'formula', subtotal: true },
-      { id: 'sga', label: '(=) SG&A', type: 'input', sign: -1, subtotal: true },
+      { id: 'sga', label: '(=) SG&A', type: 'sum', sign: -1, subtotal: true, children: SGA_CHILDREN },
       { id: 'gastos_pessoal_sga', label: '(=) GASTOS COM PESSOAL - SG&A', type: 'sum', sign: -1, children: ['salarios_proventos', 'provisoes', 'encargos', 'beneficios'] },
       { id: 'salarios_proventos', label: '(-) Salário e Proventos', type: 'input', sign: -1, indent: true },
       { id: 'provisoes', label: '(-) Provisões', type: 'input', sign: -1, indent: true },
@@ -401,21 +409,26 @@
           v[acc.id] = Number(rawEntry?.[acc.id]) || 0;
         }
       });
+
+      // 1ª passada: somatórios simples (filhos input)
       ACCOUNTS.forEach(acc => {
-        if (acc.type === 'sum' && Array.isArray(acc.children)) {
+        if (acc.type === 'sum' && acc.id !== 'sga' && Array.isArray(acc.children)) {
           const rawSum = acc.children.reduce((sum, cid) => sum + (Number(v[cid]) || 0), 0);
           v[acc.id] = acc.id === 'cmv' ? -Math.abs(rawSum) : rawSum;
         }
       });
+
+      // 2ª passada: SG&A somando os totalizadores abaixo
+      const rawSga = SGA_CHILDREN.reduce((sum, cid) => sum + Math.abs(Number(v[cid]) || 0), 0);
+      v.sga = -rawSga;
+
       const receita = Number(v.receita) || 0;
       const impostos = Math.abs(Number(v.impostos_vendas) || 0);
       v.receita_liquida = receita - impostos;
       const cmv = Math.abs(Number(v.cmv) || 0);
       v.lucro_bruto = v.receita_liquida - cmv;
-      const sga = Math.abs(Number(v.sga) || 0);
-      const despTrib = Math.abs(Number(v.despesas_tributarias) || 0);
-      const aluguel = Math.abs(Number(v.aluguel) || 0);
-      v.ebtida = v.lucro_bruto - sga - despTrib - aluguel;
+      const sgaAbs = Math.abs(Number(v.sga) || 0);
+      v.ebtida = v.lucro_bruto - sgaAbs;
       return v;
     }
 
