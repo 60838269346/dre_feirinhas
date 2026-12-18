@@ -11,9 +11,19 @@
   <style>
     body { background-color: #f4f6f9; color: #1e293b; font-family: Inter, system-ui, -apple-system, sans-serif; }
     .table-wrap { overflow-x: auto; max-width: 100%; }
-    #dreTable { width: max-content; min-width: 100%; border-collapse: collapse; table-layout: auto; }
-    th, td { white-space: nowrap; line-height: 1.15; }
-    .sticky-col { position: sticky; left: 0; z-index: 10; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+    #dreTable { width: max-content; border-collapse: collapse; table-layout: auto; }
+    th, td { white-space: nowrap; line-height: 1.12; padding-top: 2px !important; padding-bottom: 2px !important; }
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .col-val { min-width: 88px; }
+    .col-av { min-width: 64px; }
+    .col-var { min-width: 68px; }
   </style>
 </head>
 <body class="min-h-screen p-2 md:p-3">
@@ -567,11 +577,11 @@
         periods.forEach(p => { computedByPeriod[p] = computeEntryValues(ev.entries[p]); });
 
         thead = '<thead><tr class="bg-slate-800 text-white">';
-        thead += '<th class="sticky-col bg-slate-800 text-left px-2 py-1 border-r border-slate-700">Estrutura da DRE</th>';
+        thead += '<th class="sticky-col bg-slate-800 text-left px-2 border-r border-slate-700">Estrutura da DRE</th>';
         periods.forEach((p, idx) => {
-          thead += `<th class="px-2 py-1 text-right border-r border-slate-700">${formatPeriodLabel(p)}</th>`;
-          thead += `<th class="px-1.5 py-1 text-right text-slate-300 border-r border-slate-700">A.V.</th>`;
-          thead += `<th class="px-1.5 py-1 text-right text-amber-300 border-r border-slate-700">${idx === 0 && baseMode === 'previous' ? 'Base' : 'Var. %'}</th>`;
+          thead += `<th class="col-val px-2 text-right border-r border-slate-700">${formatPeriodLabel(p)}</th>`;
+          thead += `<th class="col-av px-1.5 text-right text-slate-300 border-r border-slate-700">A.V.</th>`;
+          thead += `<th class="col-var px-1.5 text-right text-amber-300 border-r border-slate-700">${idx === 0 && baseMode === 'previous' ? 'Base' : 'Var. %'}</th>`;
         });
         thead += '</tr></thead>';
 
@@ -587,7 +597,7 @@
           const padClass = acc.indent ? 'pl-4 text-slate-600' : 'pl-2';
 
           tbody += `<tr class="${rowClass}">`;
-          tbody += `<td class="sticky-col ${stickyBg} ${padClass} pr-2 py-0.5 border-r border-slate-200 text-left" title="${acc.label}">${acc.label}</td>`;
+          tbody += `<td class="sticky-col ${stickyBg} ${padClass} pr-2 border-r border-slate-200 text-left" title="${acc.label}">${acc.label}</td>`;
           periods.forEach((p, idx) => {
             const vals = computedByPeriod[p];
             const val = vals[acc.id] || 0;
@@ -604,9 +614,9 @@
             const varText = fmtVarPct(val, refVal);
             const varColor = varText.startsWith('+') ? 'text-emerald-700' : (varText.startsWith('(') ? 'text-rose-600' : 'text-slate-400');
             const negClass = val < 0 ? 'text-rose-600' : '';
-            tbody += `<td class="px-2 py-0.5 text-right tabular-nums border-r border-slate-100 ${negClass}">${fmtNum(val)}</td>`;
-            tbody += `<td class="px-1.5 py-0.5 text-right tabular-nums text-slate-500 border-r border-slate-100">${fmtAV(val, netRev)}</td>`;
-            tbody += `<td class="px-1.5 py-0.5 text-right tabular-nums font-semibold border-r border-slate-100 ${varColor}">${varText}</td>`;
+            tbody += `<td class="col-val px-2 text-right tabular-nums border-r border-slate-100 ${negClass}">${fmtNum(val)}</td>`;
+            tbody += `<td class="col-av px-1.5 text-right tabular-nums text-slate-500 border-r border-slate-100">${fmtAV(val, netRev)}</td>`;
+            tbody += `<td class="col-var px-1.5 text-right tabular-nums font-semibold border-r border-slate-100 ${varColor}">${varText}</td>`;
           });
           tbody += '</tr>';
         });
@@ -618,9 +628,9 @@
         subEl.textContent = `Evento ${ev.type === 'recorrente' ? 'Recorrente' : 'Pontual'} • A.V. sobre Receita Líquida`;
 
         thead = '<thead><tr class="bg-slate-800 text-white">';
-        thead += '<th class="sticky-col bg-slate-800 text-left px-2 py-1 border-r border-slate-700">Estrutura da DRE</th>';
-        thead += `<th class="px-2.5 py-1 text-right border-r border-slate-700">${formatPeriodLabel(activeP)}</th>`;
-        thead += '<th class="px-2 py-1 text-right text-slate-300">A.V.</th>';
+        thead += '<th class="sticky-col bg-slate-800 text-left px-2 border-r border-slate-700">Estrutura da DRE</th>';
+        thead += `<th class="col-val px-2 text-right border-r border-slate-700">${formatPeriodLabel(activeP)}</th>`;
+        thead += '<th class="col-av px-1.5 text-right text-slate-300">A.V.</th>';
         thead += '</tr></thead>';
 
         ACCOUNTS.forEach(acc => {
@@ -637,9 +647,9 @@
           const negClass = val < 0 ? 'text-rose-600' : '';
 
           tbody += `<tr class="${rowClass}">`;
-          tbody += `<td class="sticky-col ${stickyBg} ${padClass} pr-2 py-0.5 border-r border-slate-200 text-left" title="${acc.label}">${acc.label}</td>`;
-          tbody += `<td class="px-2.5 py-0.5 text-right tabular-nums border-r border-slate-100 ${negClass}">${fmtNum(val)}</td>`;
-          tbody += `<td class="px-2 py-0.5 text-right tabular-nums text-slate-500">${fmtAV(val, netRev)}</td>`;
+          tbody += `<td class="sticky-col ${stickyBg} ${padClass} pr-2 border-r border-slate-200 text-left" title="${acc.label}">${acc.label}</td>`;
+          tbody += `<td class="col-val px-2 text-right tabular-nums border-r border-slate-100 ${negClass}">${fmtNum(val)}</td>`;
+          tbody += `<td class="col-av px-1.5 text-right tabular-nums text-slate-500">${fmtAV(val, netRev)}</td>`;
           tbody += '</tr>';
         });
       }
